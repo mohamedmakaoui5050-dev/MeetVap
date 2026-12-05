@@ -67,7 +67,7 @@ export const appVersionsSchema = z.object({
   android: z.object({
     latest: z.string().trim().min(1).default('0.1.0'),
     minimum: z.string().trim().min(1).default('0.1.0'),
-    storeUrl: z.string().url().default('https://play.google.com/store/apps/details?id=com.meetvap.messenger&hl=en'),
+    storeUrl: z.string().url().default('https://mawadda-api-production.up.railway.app'),
   }).default({
     latest: '0.1.0',
     minimum: '0.1.0',
@@ -76,7 +76,7 @@ export const appVersionsSchema = z.object({
   ios: z.object({
     latest: z.string().trim().min(1).default('0.1.0'),
     minimum: z.string().trim().min(1).default('0.1.0'),
-    storeUrl: z.string().url().default('https://apps.apple.com/tr/app/meetvap/id6767963508'),
+    storeUrl: z.string().url().default('https://mawadda-api-production.up.railway.app'),
   }).default({
     latest: '0.1.0',
     minimum: '0.1.0',
@@ -274,7 +274,7 @@ export function getServerInstanceId(publicApiUrl?: string) {
   if (publicApiUrl) {
     try { return new URL(publicApiUrl).hostname.toLowerCase(); } catch { /* Fall through. */ }
   }
-  return operationalConfig.serverRole === 'main' ? 'meetvap-main' : `meetvap-child-${operationalConfig.mainServerHost ?? 'unknown'}`;
+  return operationalConfig.serverRole === 'main' ? 'mawadda-main' : `mawadda-child-${operationalConfig.mainServerHost ?? 'unknown'}`;
 }
 
 export function getClientPolicy(publicApiUrl?: string, shareUrl = 'https://mawadda-api-production.up.railway.app') {
