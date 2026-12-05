@@ -377,7 +377,7 @@ export function AuthScreen({ navigation, route }: Props) {
               <Ionicons color={hasAcceptedTerms ? colors.primary : colors.textSecondary} name={hasAcceptedTerms ? 'checkbox' : 'square-outline'} size={23} />
               <Text style={styles.termsText}>
                 {t('termsAcceptancePrefix')}{' '}
-                <Text onPress={() => void Linking.openURL(`https://meetvap.com/terms?lang=${language}`)} style={styles.termsLink}>{t('termsOfUse')}</Text>
+                <Text onPress={() => void Linking.openURL(`https://mawadda-api-production.up.railway.app/terms?lang=${language}`)} style={styles.termsLink}>{t('termsOfUse')}</Text>
               </Text>
             </Pressable>
           ) : null}
