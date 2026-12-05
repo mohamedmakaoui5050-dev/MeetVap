@@ -91,8 +91,8 @@ jobs:
           mapfile -t files < <(find catalog help -type f -name '*.php' -print)
           for file in "${files[@]}"; do php -l "$file"; done
 
-  android-debug-apk:
-    name: Build Mawadda Android APK
+  android-release-apk:
+    name: Build standalone Mawadda Android APK
     if: (github.event_name == 'push' && github.ref == 'refs/heads/customization-work') || (github.event_name == 'pull_request' && github.head_ref == 'customization-work')
     runs-on: ubuntu-latest
     steps:
@@ -121,18 +121,27 @@ jobs:
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Install JavaScript dependencies
         run: npm ci
-      - name: Generate temporary Android debug keystore
+      - name: Generate temporary release signing key
+        shell: bash
         run: |
-          keytool -genkeypair -v -storetype JKS -keystore android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-      - name: Build debug APK
+          STORE_PASS="$(openssl rand -hex 24)"
+          KEY_PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -v -storetype JKS -keystore android/app/mawadda-release.keystore -storepass "$STORE_PASS" -alias mawadda-upload -keypass "$KEY_PASS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Mawadda,O=Mawadda,C= DZ"
+          {
+            echo "MYAPP_UPLOAD_STORE_FILE=app/mawadda-release.keystore"
+            echo "MYAPP_UPLOAD_STORE_PASSWORD=$STORE_PASS"
+            echo "MYAPP_UPLOAD_KEY_ALIAS=mawadda-upload"
+            echo "MYAPP_UPLOAD_KEY_PASSWORD=$KEY_PASS"
+          } > android/keystore.properties
+      - name: Build standalone release APK
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug --no-daemon
-      - name: Upload Mawadda APK
+          ./gradlew assembleRelease --no-daemon
+      - name: Upload standalone Mawadda APK
         uses: actions/upload-artifact@v4
         with:
-          name: mawadda-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: mawadda-android-standalone-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
