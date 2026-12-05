@@ -38,56 +38,40 @@ export function AuthScreen({ navigation, route }: Props) {
   const [registerStep, setRegisterStep] = useState<'credentials' | 'displayName'>('credentials');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isPasswordHidden, setPasswordHidden] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingUsername, setCheckingUsername] = useState(false);
-  const [hasAcceptedTerms, setAcceptedTerms] = useState(false);
+  const [hasAcceptedTerms, setAcceptedTerms] = useState(true);
   const [isLanguageModalVisible, setLanguageModalVisible] = useState(false);
   const [unreachableHostname, setUnreachableHostname] = useState<string | null>(null);
   const [aliasResolutionError, setAliasResolutionError] = useState<LoginAliasResolutionError | null>(null);
 
   async function handleSubmit() {
-    if (mode === 'register' && registerStep === 'credentials') {
-      await handleRegisterCredentialsNext();
+    if (!username.trim() || !password.trim() || (mode === 'register' && !email.trim())) {
+      Alert.alert('بيانات ناقصة', 'أكمل جميع الحقول المطلوبة.');
       return;
     }
-
-    if (!username.trim() || !password.trim() || (mode === 'register' && !displayName.trim())) {
-      Alert.alert(t('missingDetails'), t('fillRequiredFields'));
+    if (mode === 'register' && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) {
+      Alert.alert('البريد الإلكتروني غير صحيح', 'أدخل بريداً إلكترونياً صالحاً.');
       return;
     }
-
-    if (!hasAcceptedTerms) {
-      Alert.alert(t('termsAcceptanceRequiredTitle'), t('termsAcceptanceRequiredDescription'));
-      return;
-    }
-
-    if (mode === 'register' && username.trim().length < 6) {
+    if (mode === 'register' && normalizeUsername(username).length < 6) {
       Alert.alert(t('usernameTooShort'), t('usernameMin6'));
       return;
     }
-
-    if (mode === 'register' && containsMeetVapKeyword(displayName)) {
-      Alert.alert(t('actionFailed'), t('meetvapNameProhibited'));
-      return;
-    }
-
     if (mode === 'register' && !isValidSignupPassword(password)) {
       Alert.alert(t('passwordTooWeak'), t('passwordSignupRule'));
       return;
     }
-
     setIsSubmitting(true);
-
     try {
       if (mode === 'login') {
         await signInWithPassword(username.trim(), password);
-        if (route.name === 'AddAccount') {
-          navigation.navigate('MainTabs');
-        }
+        if (route.name === 'AddAccount') navigation.navigate('MainTabs');
       } else {
-        await registerWithPassword(displayName.trim(), normalizeUsername(username), password);
+        await registerWithPassword(normalizeUsername(username), normalizeUsername(username), email.trim().toLowerCase(), password);
       }
     } catch (error) {
       if (error instanceof AccountLimitError) {
@@ -107,7 +91,6 @@ export function AuthScreen({ navigation, route }: Props) {
       setIsSubmitting(false);
     }
   }
-
   async function handleRegisterCredentialsNext() {
     const normalizedUsername = normalizeUsername(username);
 
@@ -286,7 +269,7 @@ export function AuthScreen({ navigation, route }: Props) {
     >
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, spacing.xl) + 148 }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, spacing.xl) + 64 }]}
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
         keyboardShouldPersistTaps="handled"
         ref={scrollRef}
@@ -294,123 +277,62 @@ export function AuthScreen({ navigation, route }: Props) {
       >
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
-            <Pressable accessibilityLabel={t('back')} onPress={() => setMode('welcome')} style={styles.headerBackButton}>
+            <Pressable accessibilityLabel="رجوع" onPress={() => setMode('welcome')} style={styles.headerBackButton}>
               <Ionicons color={colors.white} name="chevron-back" size={22} />
             </Pressable>
-            <Text numberOfLines={2} style={styles.title}>{mode === 'login' ? t('welcomeBack') : t('createAccount')}</Text>
-            <Pressable accessibilityLabel={t('language')} onPress={() => setLanguageModalVisible(true)} style={styles.headerLanguageButton}>
-              <Ionicons color={colors.white} name="language-outline" size={22} />
-            </Pressable>
+            <Text style={styles.title}>{mode === 'login' ? 'دخول عضو' : 'إنشاء حساب'}</Text>
           </View>
-          <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
 
         <View style={styles.form}>
-          {isRegisterMode ? (
-            <View style={styles.stepProgress}>
-              <View style={[styles.stepDot, styles.stepDotActive]} />
-              <View style={[styles.stepLine, isRegisterDisplayNameStep ? styles.stepLineActive : undefined]} />
-              <View style={[styles.stepDot, isRegisterDisplayNameStep ? styles.stepDotActive : undefined]} />
-            </View>
-          ) : null}
-
-          {isRegisterDisplayNameStep ? (
-            <>
-              <View style={styles.infoPanel}>
-                <View style={styles.infoIcon}>
-                  <Ionicons color={colors.primary} name="id-card-outline" size={22} />
-                </View>
-                <View style={styles.infoTextBlock}>
-                  <Text style={styles.infoTitle}>{t('signupDisplayNameInfoTitle')}</Text>
-                  <Text style={styles.infoBody}>{t('signupDisplayNameInfoBody')}</Text>
-                </View>
-              </View>
-              <TextField
-                label={t('displayName')}
-                onChangeText={setDisplayName}
-                onFocus={() => scrollToFocusedField(270)}
-                placeholder={t('yourName')}
-                value={displayName}
-              />
-            </>
-          ) : (
-            <>
-              {isRegisterMode ? (
-                <View style={styles.infoPanel}>
-                  <View style={styles.infoIcon}>
-                    <Ionicons color={colors.primary} name="lock-closed-outline" size={22} />
-                  </View>
-                  <View style={styles.infoTextBlock}>
-                    <Text style={styles.infoTitle}>{t('signupUsernameInfoTitle')}</Text>
-                    <Text style={styles.infoBody}>{t('signupUsernameInfoBody')}</Text>
-                  </View>
-                </View>
-              ) : null}
-              <TextField
-                autoCapitalize="none"
-                label={t('username')}
-                onChangeText={setUsername}
-                onFocus={() => scrollToFocusedField(isRegisterMode ? 250 : 160)}
-                placeholder={t('username')}
-                value={username}
-              />
-              <View style={styles.passwordField}>
-                <Text style={styles.passwordLabel}>{t('password')}</Text>
-                <View style={styles.passwordInputWrap}>
-                  <TextInput
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    onChangeText={setPassword}
-                    onFocus={() => scrollToFocusedField(isRegisterMode ? 330 : 240)}
-                    placeholder={t('password')}
-                    placeholderTextColor={colors.mutedText}
-                    secureTextEntry={isPasswordHidden}
-                    style={styles.passwordInput}
-                    textContentType="password"
-                    value={password}
-                  />
-                  <Pressable
-                    onPress={() => setPasswordHidden((current) => !current)}
-                    style={({ pressed }) => [styles.eyeButton, pressed && styles.eyeButtonPressed]}
-                  >
-                    <Ionicons color={colors.textSecondary} name={isPasswordHidden ? 'eye-outline' : 'eye-off-outline'} size={22} />
-                  </Pressable>
-                </View>
-                {mode === 'register' ? (
-                  <Text style={styles.passwordHint}>{t('passwordSignupHint')}</Text>
-                ) : null}
-              </View>
-            </>
-          )}
-          {!isRegisterDisplayNameStep ? (
-            <Pressable onPress={() => setAcceptedTerms((current) => !current)} style={styles.termsRow}>
-              <Ionicons color={hasAcceptedTerms ? colors.primary : colors.textSecondary} name={hasAcceptedTerms ? 'checkbox' : 'square-outline'} size={23} />
-              <Text style={styles.termsText}>
-                {t('termsAcceptancePrefix')}{' '}
-                <Text onPress={() => void Linking.openURL(`https://mawadda-api-production.up.railway.app/terms?lang=${language}`)} style={styles.termsLink}>{t('termsOfUse')}</Text>
-              </Text>
-            </Pressable>
-          ) : null}
-          <PrimaryButton
-            disabled={isSubmitting || isCheckingUsername || !hasAcceptedTerms}
-            onPress={handleSubmit}
-            title={primaryButtonTitle}
+          <TextField
+            autoCapitalize="none"
+            autoCorrect={false}
+            label="اسم المستخدم"
+            onChangeText={setUsername}
+            placeholder="اسم المستخدم"
+            textContentType="username"
+            value={username}
           />
-          {isRegisterDisplayNameStep ? (
-            <Pressable onPress={() => setRegisterStep('credentials')} style={styles.secondaryInlineButton}>
-              <Ionicons color={colors.primary} name="chevron-back" size={17} />
-              <Text style={styles.secondaryInlineText}>{t('back')}</Text>
-            </Pressable>
+          {mode === 'register' ? (
+            <TextField
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              label="البريد الإلكتروني"
+              onChangeText={setEmail}
+              placeholder="example@email.com"
+              textContentType="emailAddress"
+              value={email}
+            />
           ) : null}
-          <Pressable onPress={switchAuthMode}>
-            <Text style={styles.switchText}>
-              {mode === 'login' ? t('needAccountRegister') : t('alreadyRegisteredSignIn')}
-            </Text>
-          </Pressable>
-          <View style={styles.authBrand}>
-            <Text style={styles.authBrandText}>مودة</Text>
-            <Image source={require('../../assets/splash-icon.png')} style={styles.authBrandLogo} />
+          <View style={styles.passwordField}>
+            <Text style={styles.passwordLabel}>كلمة المرور</Text>
+            <View style={styles.passwordInputWrap}>
+              <TextInput
+                autoCapitalize="none"
+                autoCorrect={false}
+                onChangeText={setPassword}
+                placeholder="كلمة المرور"
+                placeholderTextColor={colors.mutedText}
+                secureTextEntry={isPasswordHidden}
+                style={styles.passwordInput}
+                textContentType="password"
+                value={password}
+              />
+              <Pressable
+                onPress={() => setPasswordHidden((current) => !current)}
+                style={({ pressed }) => [styles.eyeButton, pressed && styles.eyeButtonPressed]}
+              >
+                <Ionicons color={colors.textSecondary} name={isPasswordHidden ? 'eye-outline' : 'eye-off-outline'} size={22} />
+              </Pressable>
+            </View>
           </View>
+          <PrimaryButton
+            disabled={isSubmitting}
+            onPress={handleSubmit}
+            title={isSubmitting ? 'يرجى الانتظار...' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب'}
+          />
         </View>
       </ScrollView>
 
