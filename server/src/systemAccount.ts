@@ -1,17 +1,18 @@
 import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
 
 import { HttpError } from './httpError';
 import { prisma } from './prisma';
 
-export const MEETVAP_SYSTEM_USERNAME = 'meetvap';
-export const MEETVAP_SYSTEM_DISPLAY_NAME = 'MeetVap';
-export const MEETVAP_SYSTEM_AVATAR_URL = 'meetvap://logo';
-export const MEETVAP_SERVER_USERNAME = 'meetvap_server';
-export const MEETVAP_SERVER_DISPLAY_NAME = 'Meetvap Server';
-export const MEETVAP_SERVER_AVATAR_URL = 'meetvap://logo';
-const MEETVAP_SYSTEM_PASSWORD = 'Open@rza@Rza@798';
-const MEETVAP_SERVER_PASSWORD = 'Open@rza@Rza@798';
+export const MEETVAP_SYSTEM_USERNAME = 'mawadda';
+export const MEETVAP_SYSTEM_DISPLAY_NAME = 'مودة';
+export const MEETVAP_SYSTEM_AVATAR_URL = 'mawadda://logo';
+export const MEETVAP_SERVER_USERNAME = 'mawadda_server';
+export const MEETVAP_SERVER_DISPLAY_NAME = 'Mawadda Server';
+export const MEETVAP_SERVER_AVATAR_URL = 'mawadda://logo';
+const MEETVAP_SYSTEM_PASSWORD = randomBytes(48).toString('base64url');
+const MEETVAP_SERVER_PASSWORD = randomBytes(48).toString('base64url');
 const MEETVAP_DIRECT_CONVERSATION_CACHE_TTL_MS = 60_000;
 const meetVapDirectConversationCache = new Map<string, { conversationId: string; checkedAt: number }>();
 const systemUserSelect = {
@@ -149,7 +150,7 @@ export async function ensureMeetVapDirectConversationForUser(userId: string) {
   return created;
 }
 
-export async function assertNotMeetVapSystemUserId(userId: string, message = 'MeetVap system account cannot be used here') {
+export async function assertNotMeetVapSystemUserId(userId: string, message = 'Mawadda system account cannot be used here') {
   const systemUser = await getMeetVapSystemUser();
 
   if (userId === systemUser.id) {
