@@ -106,7 +106,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK platform tools
+        run: yes | sdkmanager --licenses && sdkmanager --install "platform-tools"
       - name: Install JavaScript dependencies
         run: npm ci
       - name: Build debug APK
