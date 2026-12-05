@@ -1,4 +1,5 @@
 const path = require('path');
+const { randomBytes } = require('crypto');
 const bcrypt = require('bcryptjs');
 const dotenv = require('dotenv');
 const { PrismaClient } = require('@prisma/client');
@@ -13,16 +14,16 @@ for (const envPath of [
 }
 
 const prisma = new PrismaClient();
-const SYSTEM_USERNAME = 'meetvap';
-const SYSTEM_DISPLAY_NAME = 'MeetVap';
-const SYSTEM_AVATAR_URL = 'meetvap://logo';
-const SYSTEM_PASSWORD = 'Big@798@4sslykno';
+const SYSTEM_USERNAME = 'mawadda';
+const SYSTEM_DISPLAY_NAME = 'مودة';
+const SYSTEM_AVATAR_URL = 'mawadda://logo';
+const SYSTEM_PASSWORD = randomBytes(48).toString('base64url');
 
 async function main() {
-  const passwordHash = await bcrypt.hash(SYSTEM_PASSWORD, 12);
   const existingSystemUser = await prisma.user.findFirst({
     where: { username: { equals: SYSTEM_USERNAME, mode: 'insensitive' } },
   });
+  const passwordHash = existingSystemUser?.passwordHash ?? await bcrypt.hash(SYSTEM_PASSWORD, 12);
   const systemUser = existingSystemUser
     ? await prisma.user.update({
         data: {
@@ -93,7 +94,7 @@ async function main() {
     createdConversations += 1;
   }
 
-  console.log(`MeetVap system user: ${systemUser.id}`);
+  console.log(`Mawadda system user: ${systemUser.id}`);
   console.log(`Created direct chats: ${createdConversations}`);
   console.log(`Restored deleted direct chats: ${restoredConversations}`);
 }
