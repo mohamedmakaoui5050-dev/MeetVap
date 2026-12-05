@@ -1,8 +1,8 @@
 import { AuthUser, Conversation } from '../types/domain';
 
-export const MEETVAP_SYSTEM_USERNAME = 'meetvap';
-export const MEETVAP_SYSTEM_TITLE = 'MeetVap';
-export const MEETVAP_SYSTEM_AVATAR_URL = 'meetvap://logo';
+export const MEETVAP_SYSTEM_USERNAME = 'mawadda';
+export const MEETVAP_SYSTEM_TITLE = 'مودة';
+export const MEETVAP_SYSTEM_AVATAR_URL = 'mawadda://logo';
 
 export function isMeetVapSystemUser(user?: Pick<AuthUser, 'avatarUrl' | 'displayName' | 'isSystem' | 'username'> | null) {
   if (!user) {
