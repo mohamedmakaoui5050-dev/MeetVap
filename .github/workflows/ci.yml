@@ -126,9 +126,9 @@ jobs:
         run: |
           STORE_PASS="$(openssl rand -hex 24)"
           KEY_PASS="$(openssl rand -hex 24)"
-          keytool -genkeypair -v -storetype JKS -keystore android/app/mawadda-release.keystore -storepass "$STORE_PASS" -alias mawadda-upload -keypass "$KEY_PASS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Mawadda,O=Mawadda,C= DZ"
+          keytool -genkeypair -v -storetype JKS -keystore android/app/mawadda-release.keystore -storepass "$STORE_PASS" -alias mawadda-upload -keypass "$KEY_PASS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Mawadda,O=Mawadda,C=DZ"
           {
-            echo "MYAPP_UPLOAD_STORE_FILE=app/mawadda-release.keystore"
+            echo "MYAPP_UPLOAD_STORE_FILE=mawadda-release.keystore"
             echo "MYAPP_UPLOAD_STORE_PASSWORD=$STORE_PASS"
             echo "MYAPP_UPLOAD_KEY_ALIAS=mawadda-upload"
             echo "MYAPP_UPLOAD_KEY_PASSWORD=$KEY_PASS"
