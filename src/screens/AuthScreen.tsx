@@ -9,7 +9,7 @@ import { TextField } from '../components/TextField';
 import { getLanguagePreferenceFlag, getLanguagePreferenceLabel, LANGUAGE_PREFERENCES, t } from '../i18n';
 import { AccountLimitError } from '../lib/accountRegistry';
 import { LoginAliasResolutionError, LoginHostUnavailableError } from '../lib/loginServerResolution';
-import { containsMeetVapKeyword, isProhibitedMeetVapUsername } from '../lib/prohibitedNames';
+import { containsمودةKeyword, isProhibitedمودةUsername } from '../lib/prohibitedNames';
 import { useAppStore } from '../store/useAppStore';
 import { colors } from '../theme/colors';
 import { useThemeColors } from '../theme/useThemeColors';
@@ -68,7 +68,7 @@ export function AuthScreen({ navigation, route }: Props) {
       return;
     }
 
-    if (mode === 'register' && containsMeetVapKeyword(displayName)) {
+    if (mode === 'register' && containsمودةKeyword(displayName)) {
       Alert.alert(t('actionFailed'), t('meetvapNameProhibited'));
       return;
     }
@@ -131,7 +131,7 @@ export function AuthScreen({ navigation, route }: Props) {
       return;
     }
 
-    if (isProhibitedMeetVapUsername(normalizedUsername)) {
+    if (isProhibitedمودةUsername(normalizedUsername)) {
       Alert.alert(t('actionFailed'), t('meetvapNameProhibited'));
       return;
     }
@@ -247,7 +247,7 @@ export function AuthScreen({ navigation, route }: Props) {
         <View style={styles.welcomeBody}>
           <View style={styles.welcomeBrand}>
             <Image source={require('../../assets/splash-icon.png')} style={styles.welcomeLogo} />
-            <Text style={styles.welcomeBrandText}>MeetVap</Text>
+            <Text style={styles.welcomeBrandText}>مودة</Text>
           </View>
 
           <View style={styles.welcomeCopy}>
@@ -398,7 +398,7 @@ export function AuthScreen({ navigation, route }: Props) {
             </Text>
           </Pressable>
           <View style={styles.authBrand}>
-            <Text style={styles.authBrandText}>MeetVap</Text>
+            <Text style={styles.authBrandText}>مودة</Text>
             <Image source={require('../../assets/splash-icon.png')} style={styles.authBrandLogo} />
           </View>
         </View>
