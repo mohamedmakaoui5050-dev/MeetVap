@@ -40,7 +40,7 @@ webRoutes.post('/pairing', async (req, res, next) => {
       pairingId: pairing.id,
       secret,
       serverUrl,
-      url: `meetvap://web-pair?pairingId=${encodeURIComponent(pairing.id)}&secret=${encodeURIComponent(secret)}&serverUrl=${encodeURIComponent(serverUrl)}`,
+      url: `mawadda://web-pair?pairingId=${encodeURIComponent(pairing.id)}&secret=${encodeURIComponent(secret)}&serverUrl=${encodeURIComponent(serverUrl)}`,
     });
   } catch (error) {
     next(error);
