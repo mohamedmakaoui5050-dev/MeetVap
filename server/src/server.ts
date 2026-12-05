@@ -69,9 +69,17 @@ app.get('/health', async (_req, res) => {
   await prisma.$queryRaw`SELECT 1`;
   res.json({
     ok: true,
-    service: 'messenger-server',
+    service: 'mawadda-api',
     timestamp: new Date().toISOString(),
   });
+});
+
+app.get('/terms', (req, res) => {
+  const isArabic = String(req.query.lang ?? '').toLowerCase().startsWith('ar');
+  const page = isArabic
+    ? `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شروط مودة</title><body style="font-family:system-ui;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.8"><h1>شروط استخدام مودة</h1><p>آخر تحديث: 5 ديسمبر 2026</p><p>مودة خدمة للتواصل والمراسلة. باستخدامك للخدمة، توافق على استخدامها بطريقة قانونية واحترام خصوصية الآخرين وحقوقهم.</p><h2>الاستخدام المقبول</h2><p>يُمنع استخدام الخدمة للتهديد أو التحرش أو الاحتيال أو إرسال الرسائل المزعجة أو نشر محتوى غير قانوني أو انتهاك خصوصية أي شخص.</p><h2>الحساب والبيانات</h2><p>أنت مسؤول عن حماية بيانات دخولك وجهازك. تعالج الخدمة معلومات الحساب والرسائل والوسائط والبيانات التقنية اللازمة لتشغيل الخدمة وحمايتها. لا تفترض أن الرسائل مشفّرة من طرف إلى طرف.</p><h2>السلامة والتوفر</h2><p>قد تُقيّد الحسابات التي تسيء استخدام الخدمة، وقد تتغير بعض الميزات أو تتوقف مؤقتاً لأسباب تقنية أو أمنية.</p><h2>تنبيه</h2><p>لا ترسل عبر الخدمة معلومات حساسة لا تحتاج إلى مشاركتها. هذه الشروط الأولية لا تغني عن مراجعة قانونية محلية قبل الإطلاق العام.</p></body></html>`
+    : `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mawadda Terms</title><body style="font-family:system-ui;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.8"><h1>Mawadda Terms of Use</h1><p>Last updated: December 5, 2026</p><p>Mawadda is a communication and messaging service. By using it, you agree to use it lawfully and respect other people's privacy and rights.</p><h2>Acceptable use</h2><p>You may not use the service for threats, harassment, fraud, spam, unlawful content, or violations of another person's privacy.</p><h2>Accounts and data</h2><p>You are responsible for protecting your login credentials and device. The service processes account information, messages, media, and technical data needed to operate and secure the service. Do not assume messages are end-to-end encrypted.</p><h2>Safety and availability</h2><p>Accounts that misuse the service may be restricted. Features may change or become temporarily unavailable for technical or security reasons.</p><h2>Notice</h2><p>Do not send sensitive information that you do not need to share. These initial terms require local legal review before public launch.</p></body></html>`;
+  res.status(200).type('html').send(page);
 });
 
 app.get('/config/client', (req, res) => {
