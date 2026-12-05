@@ -234,23 +234,11 @@ export function AuthScreen({ navigation, route }: Props) {
     );
   }
 
-  // Mawadda welcome screen: only the three requested entry choices.
+  // Minimal welcome screen: only the three requested entry choices.
   if (mode === 'welcome') {
     return (
       <View style={styles.welcomeScreen}>
-        <View style={[styles.welcomeHeader, { paddingTop: insets.top + spacing.md }]}>
-          <Pressable accessibilityLabel={t('language')} onPress={() => setLanguageModalVisible(true)} style={styles.headerLanguageButton}>
-            <Ionicons color={colors.white} name="language-outline" size={22} />
-          </Pressable>
-        </View>
-
         <View style={styles.welcomeBody}>
-          <View style={styles.welcomeBrand}>
-            <Image source={require('../../assets/splash-icon.png')} style={styles.welcomeLogo} />
-            <Text style={styles.welcomeBrandText}>مودة</Text>
-            <Text style={styles.welcomeTagline}>مساحتك للتواصل</Text>
-          </View>
-
           <View style={styles.welcomeActions}>
             <Pressable
               accessibilityRole="button"
@@ -260,11 +248,7 @@ export function AuthScreen({ navigation, route }: Props) {
               <View style={styles.welcomeChoiceIcon}>
                 <Ionicons color={colors.primary} name="person-outline" size={28} />
               </View>
-              <View style={styles.welcomeChoiceText}>
-                <Text style={styles.welcomeChoiceTitle}>الدخول كزائر</Text>
-                <Text style={styles.welcomeChoiceSubtitle}>استكشف مودة كضيف</Text>
-              </View>
-              <Ionicons color={colors.textSecondary} name="chevron-back" size={20} />
+              <Text style={styles.welcomeChoiceTitle}>الدخول كزائر</Text>
             </Pressable>
 
             <Pressable
@@ -275,11 +259,7 @@ export function AuthScreen({ navigation, route }: Props) {
               <View style={styles.welcomeChoiceIcon}>
                 <Ionicons color={colors.primary} name="log-in-outline" size={28} />
               </View>
-              <View style={styles.welcomeChoiceText}>
-                <Text style={styles.welcomeChoiceTitle}>دخول عضو</Text>
-                <Text style={styles.welcomeChoiceSubtitle}>تابع محادثاتك وحسابك</Text>
-              </View>
-              <Ionicons color={colors.textSecondary} name="chevron-back" size={20} />
+              <Text style={styles.welcomeChoiceTitle}>دخول عضو</Text>
             </Pressable>
 
             <Pressable
@@ -290,16 +270,10 @@ export function AuthScreen({ navigation, route }: Props) {
               <View style={[styles.welcomeChoiceIcon, styles.welcomeChoiceIconPrimary]}>
                 <Ionicons color={colors.white} name="person-add-outline" size={28} />
               </View>
-              <View style={styles.welcomeChoiceText}>
-                <Text style={[styles.welcomeChoiceTitle, styles.welcomeChoiceTitlePrimary]}>إنشاء حساب</Text>
-                <Text style={[styles.welcomeChoiceSubtitle, styles.welcomeChoiceSubtitlePrimary]}>انضم إلى مجتمع مودة</Text>
-              </View>
-              <Ionicons color={colors.white} name="chevron-back" size={20} />
+              <Text style={[styles.welcomeChoiceTitle, styles.welcomeChoiceTitlePrimary]}>إنشاء حساب</Text>
             </Pressable>
           </View>
         </View>
-
-        {renderLanguageModal()}
       </View>
     );
   }
