@@ -234,7 +234,7 @@ export function AuthScreen({ navigation, route }: Props) {
     );
   }
 
-  // NEW: the welcome step shown before login/register.
+  // Mawadda welcome screen: only the three requested entry choices.
   if (mode === 'welcome') {
     return (
       <View style={styles.welcomeScreen}>
@@ -248,19 +248,55 @@ export function AuthScreen({ navigation, route }: Props) {
           <View style={styles.welcomeBrand}>
             <Image source={require('../../assets/splash-icon.png')} style={styles.welcomeLogo} />
             <Text style={styles.welcomeBrandText}>مودة</Text>
+            <Text style={styles.welcomeTagline}>مساحتك للتواصل</Text>
           </View>
 
-          <View style={styles.welcomeCopy}>
-            <Text style={styles.welcomeTitle}>{t('welcomeHeroTitle')}</Text>
-            <Text style={styles.welcomeSubtitle}>{t('welcomeHeroSubtitle')}</Text>
-          </View>
-        </View>
+          <View style={styles.welcomeActions}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => Alert.alert('الدخول كزائر', 'ميزة الدخول كزائر غير مفعّلة في النظام الحالي.')}
+              style={({ pressed }) => [styles.welcomeChoice, pressed && styles.welcomeChoicePressed]}
+            >
+              <View style={styles.welcomeChoiceIcon}>
+                <Ionicons color={colors.primary} name="person-outline" size={28} />
+              </View>
+              <View style={styles.welcomeChoiceText}>
+                <Text style={styles.welcomeChoiceTitle}>الدخول كزائر</Text>
+                <Text style={styles.welcomeChoiceSubtitle}>استكشف مودة كضيف</Text>
+              </View>
+              <Ionicons color={colors.textSecondary} name="chevron-back" size={20} />
+            </Pressable>
 
-        <View style={[styles.welcomeActions, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-          <PrimaryButton onPress={enterRegisterFromWelcome} title={t('welcomeNewUserCta')} />
-          <Pressable onPress={enterLoginFromWelcome} style={styles.welcomeSecondaryButton}>
-            <Text style={styles.welcomeSecondaryText}>{t('welcomeExistingUserCta')}</Text>
-          </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={enterLoginFromWelcome}
+              style={({ pressed }) => [styles.welcomeChoice, pressed && styles.welcomeChoicePressed]}
+            >
+              <View style={styles.welcomeChoiceIcon}>
+                <Ionicons color={colors.primary} name="log-in-outline" size={28} />
+              </View>
+              <View style={styles.welcomeChoiceText}>
+                <Text style={styles.welcomeChoiceTitle}>دخول عضو</Text>
+                <Text style={styles.welcomeChoiceSubtitle}>تابع محادثاتك وحسابك</Text>
+              </View>
+              <Ionicons color={colors.textSecondary} name="chevron-back" size={20} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={enterRegisterFromWelcome}
+              style={({ pressed }) => [styles.welcomeChoice, styles.welcomeChoicePrimary, pressed && styles.welcomeChoicePressed]}
+            >
+              <View style={[styles.welcomeChoiceIcon, styles.welcomeChoiceIconPrimary]}>
+                <Ionicons color={colors.white} name="person-add-outline" size={28} />
+              </View>
+              <View style={styles.welcomeChoiceText}>
+                <Text style={[styles.welcomeChoiceTitle, styles.welcomeChoiceTitlePrimary]}>إنشاء حساب</Text>
+                <Text style={[styles.welcomeChoiceSubtitle, styles.welcomeChoiceSubtitlePrimary]}>انضم إلى مجتمع مودة</Text>
+              </View>
+              <Ionicons color={colors.white} name="chevron-back" size={20} />
+            </Pressable>
+          </View>
         </View>
 
         {renderLanguageModal()}
@@ -760,24 +796,73 @@ function createStyles() {
       maxWidth: 320,
       textAlign: 'center',
     },
+    welcomeTagline: {
+      color: colors.textSecondary,
+      fontSize: 14,
+      fontWeight: '600',
+      letterSpacing: 1,
+      marginTop: -spacing.xs,
+    },
     welcomeActions: {
       gap: spacing.md,
       paddingHorizontal: spacing.xl,
-      paddingTop: spacing.lg,
+      paddingTop: spacing.md,
+      width: '100%',
     },
-    welcomeSecondaryButton: {
+    welcomeChoice: {
       alignItems: 'center',
+      backgroundColor: colors.surface,
       borderColor: colors.border,
-      borderRadius: 18,
+      borderRadius: 20,
       borderWidth: 1,
-      justifyContent: 'center',
-      minHeight: 54,
+      flexDirection: 'row',
+      gap: spacing.md,
+      minHeight: 82,
       paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
     },
-    welcomeSecondaryText: {
+    welcomeChoicePressed: {
+      opacity: 0.82,
+      transform: [{ scale: 0.985 }],
+    },
+    welcomeChoiceIcon: {
+      alignItems: 'center',
+      backgroundColor: 'rgba(59, 154, 245, 0.12)',
+      borderColor: 'rgba(59, 154, 245, 0.24)',
+      borderRadius: 16,
+      borderWidth: 1,
+      height: 52,
+      justifyContent: 'center',
+      width: 52,
+    },
+    welcomeChoiceIconPrimary: {
+      backgroundColor: 'rgba(255,255,255,0.14)',
+      borderColor: 'rgba(255,255,255,0.24)',
+    },
+    welcomeChoiceText: {
+      flex: 1,
+      gap: 4,
+    },
+    welcomeChoiceTitle: {
       color: colors.textPrimary,
-      fontSize: 16,
-      fontWeight: '800',
+      fontSize: 17,
+      fontWeight: '900',
+      textAlign: 'right',
+    },
+    welcomeChoiceTitlePrimary: {
+      color: colors.white,
+    },
+    welcomeChoiceSubtitle: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      textAlign: 'right',
+    },
+    welcomeChoiceSubtitlePrimary: {
+      color: 'rgba(255,255,255,0.82)',
+    },
+    welcomeChoicePrimary: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
     },
   });
 }
