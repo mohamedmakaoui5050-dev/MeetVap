@@ -81,7 +81,7 @@ app.get('/config/client', (req, res) => {
   const endpoint = resolveRequestPublicApiEndpoint(req);
   res.json(getClientPolicy(
     endpoint?.url ?? config.PUBLIC_API_URL,
-    endpoint?.shareUrl ?? 'https://meetvap.com',
+    endpoint?.shareUrl ?? 'https://mawadda-api-production.up.railway.app',
   ));
 });
 
