@@ -17,7 +17,7 @@ import {
 import { logMessageDeliveryDiagnostic } from '../lib/messageDeliveryDiagnostics';
 import { syncNativeAccountCredentials } from '../lib/nativeAccountCredentials';
 import { subscribeToServerConnectionEvents } from '../lib/serverConnectionEvents';
-import { DEFAULT_SERVER_URL, setServerUrl } from '../lib/storage';
+import { setServerUrl } from '../lib/storage';
 import { hasActiveMessageUploads, useAppStore } from '../store/useAppStore';
 
 const SOCKET_FAILURE_GRACE_MS = 10_000;
