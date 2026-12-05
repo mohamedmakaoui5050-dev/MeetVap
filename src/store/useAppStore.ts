@@ -388,7 +388,7 @@ export type AppState = {
   switchAccount: (accountId: string) => Promise<void>;
   removeAccount: (accountId: string) => Promise<void>;
   checkRegistrationUsernameAvailability: (username: string) => Promise<{ available: boolean; username: string }>;
-  registerWithPassword: (displayName: string, username: string, password: string) => Promise<void>;
+  registerWithPassword: (displayName: string, username: string, email: string, password: string) => Promise<void>;
   deleteAccountForever: (password: string) => Promise<void>;
   wipeChatsOnlyData: (preservePeerConversationIds?: string[]) => Promise<void>;
   loadConversations: (query?: string, filter?: ConversationListFilter, options?: { refresh?: boolean }) => Promise<void>;
@@ -1055,11 +1055,11 @@ export const useAppStore: UseBoundStore<StoreApi<AppState>> = create<AppState>((
     return response;
   },
 
-  async registerWithPassword(displayName, username, password) {
+  async registerWithPassword(displayName, username, email, password) {
     if (getActiveCallSession() || getActiveMeetingSession()) throw new Error(t('endCallBeforeSwitchingAccount'));
     if ((await listActiveLiveLocationShares()).length > 0) throw new Error(t('stopLiveLocationBeforeSwitchingAccount'));
     const { response, serverUrl } = await requestFromMainServer((candidateServerUrl) => (
-      register(candidateServerUrl, { displayName, password, username })
+      register(candidateServerUrl, { displayName, email, password, username })
     ));
     const serverInstanceId = await getServerInstanceId(serverUrl);
     await drainSessionWork();
