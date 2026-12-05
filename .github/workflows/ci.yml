@@ -92,7 +92,7 @@ jobs:
 
   android-debug-apk:
     name: Build Mawadda Android APK
-    if: github.event_name == 'push' && github.ref == 'refs/heads/customization-work'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/customization-work') || (github.event_name == 'pull_request' && github.head_ref == 'customization-work')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
