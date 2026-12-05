@@ -19,9 +19,10 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV UPLOAD_DIR=/uploads
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg \
+  && apt-get install -y --no-install-recommends ffmpeg openssl \
   && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
+COPY config.json ./config.json
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
