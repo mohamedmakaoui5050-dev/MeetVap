@@ -277,7 +277,7 @@ export function getServerInstanceId(publicApiUrl?: string) {
   return operationalConfig.serverRole === 'main' ? 'meetvap-main' : `meetvap-child-${operationalConfig.mainServerHost ?? 'unknown'}`;
 }
 
-export function getClientPolicy(publicApiUrl?: string, shareUrl = 'https://meetvap.com') {
+export function getClientPolicy(publicApiUrl?: string, shareUrl = 'https://mawadda-api-production.up.railway.app') {
   return {
     serverInstanceId: getServerInstanceId(publicApiUrl),
     publicUrls: {
