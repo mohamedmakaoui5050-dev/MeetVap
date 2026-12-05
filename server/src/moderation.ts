@@ -1,4 +1,4 @@
-export const OBJECTIONABLE_CONTENT_MESSAGE = 'This content is not allowed by MeetVap community rules';
+export const OBJECTIONABLE_CONTENT_MESSAGE = 'This content is not allowed by Mawadda community rules';
 
 const DEFAULT_OBJECTIONABLE_TERMS = [
   'bitch',
