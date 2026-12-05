@@ -9,7 +9,7 @@ import { TextField } from '../components/TextField';
 import { getLanguagePreferenceFlag, getLanguagePreferenceLabel, LANGUAGE_PREFERENCES, t } from '../i18n';
 import { AccountLimitError } from '../lib/accountRegistry';
 import { LoginAliasResolutionError, LoginHostUnavailableError } from '../lib/loginServerResolution';
-import { containsمودةKeyword, isProhibitedمودةUsername } from '../lib/prohibitedNames';
+import { containsMeetVapKeyword, isProhibitedMeetVapUsername } from '../lib/prohibitedNames';
 import { useAppStore } from '../store/useAppStore';
 import { colors } from '../theme/colors';
 import { useThemeColors } from '../theme/useThemeColors';
@@ -68,7 +68,7 @@ export function AuthScreen({ navigation, route }: Props) {
       return;
     }
 
-    if (mode === 'register' && containsمودةKeyword(displayName)) {
+    if (mode === 'register' && containsMeetVapKeyword(displayName)) {
       Alert.alert(t('actionFailed'), t('meetvapNameProhibited'));
       return;
     }
@@ -131,7 +131,7 @@ export function AuthScreen({ navigation, route }: Props) {
       return;
     }
 
-    if (isProhibitedمودةUsername(normalizedUsername)) {
+    if (isProhibitedMeetVapUsername(normalizedUsername)) {
       Alert.alert(t('actionFailed'), t('meetvapNameProhibited'));
       return;
     }
