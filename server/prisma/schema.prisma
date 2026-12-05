@@ -91,7 +91,7 @@ model User {
   id           String   @id @default(cuid())
   displayName  String
   username     String   @unique
-  email        String   @unique
+  email        String?  @unique
   publicShareCode String? @unique
   passwordHash String?
   googleId     String?  @unique
