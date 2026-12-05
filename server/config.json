@@ -1,0 +1,84 @@
+{
+  "serverRole": "main",
+  "serverInstanceId": "mawadda-main",
+  "publicApi": {
+    "defaultHost": "mawadda-api-production.up.railway.app",
+    "endpoints": [
+      {
+        "host": "mawadda-api-production.up.railway.app",
+        "url": "https://mawadda-api-production.up.railway.app",
+        "mode": "direct",
+        "shareUrl": "https://mawadda-api-production.up.railway.app"
+      }
+    ]
+  },
+  "appVersions": {
+    "android": {
+      "latest": "0.1.0",
+      "minimum": "0.1.0",
+      "storeUrl": "https://mawadda-api-production.up.railway.app"
+    },
+    "ios": {
+      "latest": "0.1.0",
+      "minimum": "0.1.0",
+      "storeUrl": "https://mawadda-api-production.up.railway.app"
+    }
+  },
+  "attestation": {
+    "androidRequiredBuild": 999999,
+    "bootstrapGraceMinutes": 15,
+    "challengeTtlMinutes": 2,
+    "iosRequiredBuild": 999999,
+    "legacyAllowUntil": null,
+    "mode": "observe",
+    "platforms": {
+      "android": "observe",
+      "ios": "observe"
+    },
+    "trustTtlHours": 24,
+    "unevaluatedRetryAfterSeconds": 300
+  },
+  "maintenance": {
+    "cleanupIntervalMinutes": 15,
+    "expiredSessionRetentionDays": 7,
+    "orphanMediaRetentionHours": 24,
+    "partialUploadRetentionHours": 24,
+    "staleCallTimeoutHours": 12
+  },
+  "messageQueue": {
+    "activePushTokenDays": 45,
+    "hardDeleteMinBuild": {
+      "android": 175,
+      "ios": 178
+    }
+  },
+  "pushNotifications": {
+    "messageTtlHours": 72,
+    "outboxMaxAttempts": 8,
+    "outboxMaxRetrySeconds": 300
+  },
+  "premium": {
+    "trialDays": 15
+  },
+  "rateLimits": {
+    "mediaMessagesPerMinute": 20,
+    "textMessagesPerMinute": 90,
+    "uploadsPerMinute": 24
+  },
+  "retention": {
+    "clientContentAckHours": 72,
+    "locationMessageDays": 10,
+    "mediaMessageDays": 15,
+    "textMessageDays": 30
+  },
+  "uploads": {
+    "maxAttachmentBytes": 1073741824,
+    "maxBatchAttachmentBytes": 1073741824,
+    "maxChunkBytes": 4194304,
+    "maxDirectUploadBytes": 104857600
+  },
+  "webMediaCache": {
+    "maxSingleMediaBytes": 524288000,
+    "maxTotalBytes": 10737418240
+  }
+}
