@@ -4,8 +4,6 @@ import { Alert, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PrimaryButton } from '../components/PrimaryButton';
-import { TextField } from '../components/TextField';
 import { getLanguagePreferenceFlag, getLanguagePreferenceLabel, LANGUAGE_PREFERENCES, t } from '../i18n';
 import { AccountLimitError } from '../lib/accountRegistry';
 import { LoginAliasResolutionError, LoginHostUnavailableError } from '../lib/loginServerResolution';
@@ -285,30 +283,25 @@ export function AuthScreen({ navigation, route }: Props) {
         </View>
 
         <View style={styles.form}>
-          <TextField
-            autoCapitalize="none"
-            autoCorrect={false}
-            label="اسم المستخدم"
-            onChangeText={setUsername}
-            placeholder="اسم المستخدم"
-            textContentType="username"
-            value={username}
-          />
+          <View style={styles.luxField}>
+            <Text style={styles.luxLabel}>اسم المستخدم</Text>
+            <View style={styles.luxInputWrap}>
+              <Ionicons color="#C6A45A" name="person-outline" size={20} />
+              <TextInput autoCapitalize="none" autoCorrect={false} onChangeText={setUsername} placeholder="اسم المستخدم" placeholderTextColor="#8D8779" style={styles.luxInput} textAlign="right" textContentType="username" value={username} />
+            </View>
+          </View>
           {mode === 'register' ? (
-            <TextField
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              label="البريد الإلكتروني"
-              onChangeText={setEmail}
-              placeholder="example@email.com"
-              textContentType="emailAddress"
-              value={email}
-            />
+            <View style={styles.luxField}>
+              <Text style={styles.luxLabel}>البريد الإلكتروني</Text>
+              <View style={styles.luxInputWrap}>
+                <Ionicons color="#C6A45A" name="mail-outline" size={20} />
+                <TextInput autoCapitalize="none" autoCorrect={false} keyboardType="email-address" onChangeText={setEmail} placeholder="example@email.com" placeholderTextColor="#8D8779" style={styles.luxInput} textAlign="right" textContentType="emailAddress" value={email} />
+              </View>
+            </View>
           ) : null}
           <View style={styles.passwordField}>
-            <Text style={styles.passwordLabel}>كلمة المرور</Text>
-            <View style={styles.passwordInputWrap}>
+            <Text style={styles.luxLabel}>كلمة المرور</Text>
+            <View style={styles.luxInputWrap}>
               <TextInput
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -316,7 +309,8 @@ export function AuthScreen({ navigation, route }: Props) {
                 placeholder="كلمة المرور"
                 placeholderTextColor={colors.mutedText}
                 secureTextEntry={isPasswordHidden}
-                style={styles.passwordInput}
+                style={styles.luxInput}
+                textAlign="right"
                 textContentType="password"
                 value={password}
               />
@@ -328,11 +322,9 @@ export function AuthScreen({ navigation, route }: Props) {
               </Pressable>
             </View>
           </View>
-          <PrimaryButton
-            disabled={isSubmitting}
-            onPress={handleSubmit}
-            title={isSubmitting ? 'يرجى الانتظار...' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب'}
-          />
+          <Pressable disabled={isSubmitting} onPress={handleSubmit} style={({ pressed }) => [styles.luxSubmit, (pressed || isSubmitting) && styles.luxSubmitPressed]}>
+            <Text style={styles.luxSubmitText}>{isSubmitting ? 'يرجى الانتظار...' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب'}</Text>
+          </Pressable>
         </View>
       </ScrollView>
 
@@ -432,12 +424,52 @@ function createStyles() {
       backgroundColor: colors.border,
     },
     form: {
+      backgroundColor: '#111111',
+      borderColor: '#5B4927',
+      borderRadius: 24,
+      borderWidth: 1,
       flex: 1,
       gap: spacing.lg,
+      marginHorizontal: spacing.lg,
+      marginTop: spacing.xl,
       padding: spacing.xl,
     },
+    luxField: { gap: spacing.sm },
+    luxLabel: { color: '#D7BC78', fontSize: 14, fontWeight: '800', textAlign: 'right' },
+    luxInputWrap: {
+      alignItems: 'center',
+      backgroundColor: '#1A1A1A',
+      borderColor: '#705A2F',
+      borderRadius: 15,
+      borderWidth: 1,
+      flexDirection: 'row',
+      gap: spacing.md,
+      minHeight: 58,
+      paddingHorizontal: spacing.lg,
+    },
+    luxInput: {
+      color: '#F5EBD2',
+      flex: 1,
+      fontSize: 16,
+      minHeight: 54,
+      paddingVertical: spacing.sm,
+    },
+    luxSubmit: {
+      alignItems: 'center',
+      backgroundColor: '#B8944B',
+      borderColor: '#E0C47E',
+      borderRadius: 16,
+      borderWidth: 1,
+      justifyContent: 'center',
+      marginTop: spacing.sm,
+      minHeight: 58,
+    },
+    luxSubmitPressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
+    luxSubmitText: { color: '#17130A', fontSize: 17, fontWeight: '900' },
     header: {
-      backgroundColor: colors.chatHeader,
+      backgroundColor: '#0B0B0B',
+      borderBottomColor: '#8F7138',
+      borderBottomWidth: 1,
       gap: spacing.sm,
       paddingBottom: spacing.xl,
       paddingHorizontal: spacing.xl,
@@ -638,7 +670,7 @@ function createStyles() {
       lineHeight: 19,
     },
     title: {
-      color: colors.white,
+      color: '#D9BD79',
       flex: 1,
       fontSize: 32,
       fontWeight: '800',
