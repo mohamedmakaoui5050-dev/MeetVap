@@ -48,6 +48,7 @@ const usernameSchema = z
 
 export const registerSchema = z.object({
   displayName: displayNameSchema,
+  email: z.string().trim().toLowerCase().email('Invalid email address').max(254),
   locale: appLocaleSchema.optional(),
   password: z
     .string()
