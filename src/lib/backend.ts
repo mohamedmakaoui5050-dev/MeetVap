@@ -217,7 +217,7 @@ export type AttestationSubmitResponse = {
   status: 'TRUSTED' | 'UNTRUSTED' | 'PENDING' | 'FAILED';
 };
 
-export async function register(serverUrl: string, input: { displayName: string; username: string; password: string }) {
+export async function register(serverUrl: string, input: { displayName: string; email: string; username: string; password: string }) {
   const response = await apiRequest<BackendAuthResponse>('/auth/register', {
     body: JSON.stringify({
       ...input,
