@@ -4,9 +4,9 @@ import { CURRENT_TERMS_VERSION } from './terms';
 
 const appLocaleSchema = z.enum(['en', 'tr', 'ru', 'az', 'de', 'fr', 'it', 'es', 'pt', 'pt-BR', 'ptBR']);
 
-export const MEETVAP_PROHIBITED_NAME_MESSAGE = 'Using "MeetVap" is prohibited by system';
+export const MEETVAP_PROHIBITED_NAME_MESSAGE = 'Using "Mawadda" is prohibited by system';
 
-const meetvapKeywordPattern = /meetvap/i;
+const meetvapKeywordPattern = /mawadda/i;
 
 const displayNameSchema = z
   .string()
@@ -42,7 +42,7 @@ const usernameSchema = z
   .refine((value) => !containsObjectionableContent(value), {
     message: OBJECTIONABLE_CONTENT_MESSAGE,
   })
-  .refine((value) => value !== 'meetvap', {
+  .refine((value) => value !== 'mawadda', {
     message: MEETVAP_PROHIBITED_NAME_MESSAGE,
   });
 
