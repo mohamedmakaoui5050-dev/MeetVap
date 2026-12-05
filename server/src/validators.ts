@@ -6,7 +6,7 @@ const appLocaleSchema = z.enum(['en', 'tr', 'ru', 'az', 'de', 'fr', 'it', 'es', 
 
 export const MEETVAP_PROHIBITED_NAME_MESSAGE = 'Using "Mawadda" is prohibited by system';
 
-const meetvapKeywordPattern = /mawadda/i;
+const meetvapKeywordPattern = /mawadda|مودة/i;
 
 const displayNameSchema = z
   .string()
