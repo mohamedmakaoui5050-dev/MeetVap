@@ -121,9 +121,10 @@ export async function resolveLoginServer(rawUsername: string): Promise<LoginServ
     return { ...mainServer, username: parsed.username };
   }
 
-  const hostname = parsed.domain.includes('.')
-    ? normalizeRoutingHostname(parsed.domain)
-    : await resolveServerAlias(parsed.domain);
+  if (!parsed.domain.includes('.')) {
+    throw new LoginAliasResolutionError(parsed.domain, 'Mawadda server aliases are not configured.');
+  }
+  const hostname = normalizeRoutingHostname(parsed.domain);
   const serverUrl = `https://${hostname}`;
   const reachableServerUrl = await requireReachableHost(serverUrl);
 
@@ -138,22 +139,12 @@ export async function resolveLoginServer(rawUsername: string): Promise<LoginServ
 }
 
 export async function resolveMainServer(): Promise<Omit<LoginServerResolution, 'username'>> {
-  try {
-    const serverUrl = await requireReachableHost(DEFAULT_SERVER_URL);
-    return {
-      candidateServerUrls: [serverUrl],
-      serverUrl,
-      source: 'main',
-    };
-  } catch {
-    const candidates = await resolveMainLoginFallbackCandidates();
-    if (candidates.length === 0) throw new LoginHostUnavailableError(DEFAULT_SERVER_URL);
-    return {
-      candidateServerUrls: candidates.map((candidate) => candidate.serverUrl),
-      serverUrl: candidates[0].serverUrl,
-      source: 'main-dns-pool',
-    };
-  }
+  const serverUrl = await requireReachableHost(DEFAULT_SERVER_URL);
+  return {
+    candidateServerUrls: [serverUrl],
+    serverUrl,
+    source: 'main',
+  };
 }
 
 export async function resolveMainLoginFallbackCandidates() {
