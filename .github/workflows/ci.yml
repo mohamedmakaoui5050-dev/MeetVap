@@ -89,3 +89,34 @@ jobs:
         run: |
           mapfile -t files < <(find catalog help -type f -name '*.php' -print)
           for file in "${files[@]}"; do php -l "$file"; done
+
+  android-debug-apk:
+    name: Build Mawadda Android APK
+    if: github.event_name == 'push' && github.ref == 'refs/heads/customization-work'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: android-actions/setup-android@v3
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Build debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload Mawadda APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mawadda-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
