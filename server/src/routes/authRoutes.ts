@@ -106,10 +106,15 @@ authRoutes.post('/register', async (req, res, next) => {
     if (existing) {
       throw new HttpError(409, 'Username is already taken');
     }
+    const existingEmail = await prisma.user.findUnique({ where: { email: input.email } });
+    if (existingEmail) {
+      throw new HttpError(409, 'Email address is already registered');
+    }
 
     const user = await prisma.user.create({
       data: {
         displayName: input.displayName,
+        email: input.email,
         passwordHash: await hashPassword(input.password),
         registrationIpAddress: getRequestIp(req),
         registrationLocale: input.locale,
