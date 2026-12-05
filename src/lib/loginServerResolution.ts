@@ -8,6 +8,7 @@ import { getRoutingHostnames, normalizeRoutingHostname, parseRoutingRecord, type
 import { DEFAULT_SERVER_URL } from './storage';
 
 const ALIAS_TXT_DOMAIN = 'mawadda-api-production.up.railway.app';
+const ALIAS_CACHE_KEY = 'messenger.loginAliasCache.v1';
 const MAIN_POOL_CACHE_KEY = 'messenger.mainServerPoolCache.v1';
 const MAIN_POOL_STATE_KEY = 'messenger.mainServerPoolState.v2';
 const DNS_TIMEOUT_MS = 5_000;
