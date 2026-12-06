@@ -22,7 +22,7 @@ export const authRoutes = Router();
 const domainResolutionSchema = z.object({
   domain: z.string().trim().toLowerCase().min(1).max(253).regex(/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/),
   platform: z.string().trim().max(32).optional(),
-  username: z.string().trim().min(1).max(80),
+  username: z.string().trim().min(1),
 });
 
 authRoutes.post('/domain-resolution', async (req, res, next) => {
