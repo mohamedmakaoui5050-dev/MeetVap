@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getLanguagePreferenceFlag, getLanguagePreferenceLabel, LANGUAGE_PREFERENCES, t } from '../i18n';
 import { AccountLimitError } from '../lib/accountRegistry';
 import { LoginAliasResolutionError, LoginHostUnavailableError } from '../lib/loginServerResolution';
-import { containsMeetVapKeyword, isProhibitedMeetVapUsername } from '../lib/prohibitedNames';
 import { useAppStore } from '../store/useAppStore';
 import { colors } from '../theme/colors';
 import { useThemeColors } from '../theme/useThemeColors';
