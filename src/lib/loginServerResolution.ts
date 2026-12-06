@@ -100,7 +100,7 @@ let mainPoolStateMutationQueue: Promise<void> = Promise.resolve();
 let mainPoolRefreshPromise: Promise<{ dnsReachable: boolean; hostnames: string[]; refreshAfter: number }> | null = null;
 
 export function parseDomainLogin(value: string) {
-  const normalized = value.trim().toLowerCase();
+  const normalized = value.trim();
   const separator = normalized.lastIndexOf('@');
 
   if (separator <= 0 || separator === normalized.length - 1) {
