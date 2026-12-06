@@ -55,10 +55,6 @@ export function AuthScreen({ navigation, route }: Props) {
       Alert.alert('البريد الإلكتروني غير صحيح', 'أدخل بريداً إلكترونياً صالحاً.');
       return;
     }
-    if (mode === 'register' && normalizeUsername(username).length < 6) {
-      Alert.alert(t('usernameTooShort'), t('usernameMin6'));
-      return;
-    }
     if (mode === 'register' && !isValidSignupPassword(password)) {
       Alert.alert(t('passwordTooWeak'), t('passwordSignupRule'));
       return;
@@ -99,21 +95,6 @@ export function AuthScreen({ navigation, route }: Props) {
 
     if (!hasAcceptedTerms) {
       Alert.alert(t('termsAcceptanceRequiredTitle'), t('termsAcceptanceRequiredDescription'));
-      return;
-    }
-
-    if (normalizedUsername.length < 6) {
-      Alert.alert(t('usernameTooShort'), t('usernameMin6'));
-      return;
-    }
-
-    if (normalizedUsername.length > 32 || !/^[a-z0-9_]+$/.test(normalizedUsername)) {
-      Alert.alert(t('usernameInvalid'), t('usernameFormatRule'));
-      return;
-    }
-
-    if (isProhibitedMeetVapUsername(normalizedUsername)) {
-      Alert.alert(t('actionFailed'), t('meetvapNameProhibited'));
       return;
     }
 
@@ -376,7 +357,7 @@ export function AuthScreen({ navigation, route }: Props) {
 }
 
 function normalizeUsername(value: string) {
-  return value.trim().toLowerCase();
+  return value.trim();
 }
 
 function isValidSignupPassword(value: string) {
