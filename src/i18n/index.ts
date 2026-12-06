@@ -50,31 +50,19 @@ const languageMetadata: Record<LanguagePreference, { flag: string; label: string
 let currentLanguage: AppLanguage = getDeviceLanguage();
 
 export function getDeviceLanguage(): AppLanguage {
-  const locale = Localization.getLocales()[0];
-  const languageCode = locale?.languageCode?.toLowerCase();
-  const languageTag = locale?.languageTag?.toLowerCase();
-
-  if (languageCode === 'ar' || languageTag?.startsWith('ar-')) {
-    return 'ar';
-  }
-
-  if (languageTag === 'pt-br') {
-    return 'pt-BR';
-  }
-
-  return APP_LANGUAGES.find((language) => language.toLowerCase() === languageCode) ?? 'en';
+  return 'ar';
 }
 
 export function isLanguagePreference(value: string | null | undefined): value is LanguagePreference {
   return LANGUAGE_PREFERENCES.includes(value as LanguagePreference);
 }
 
-export function resolveLanguage(preference: LanguagePreference): AppLanguage {
-  return preference === 'system' ? getDeviceLanguage() : preference;
+export function resolveLanguage(_preference: LanguagePreference): AppLanguage {
+  return 'ar';
 }
 
-export function setI18nLanguage(language: AppLanguage) {
-  currentLanguage = language;
+export function setI18nLanguage(_language: AppLanguage) {
+  currentLanguage = 'ar';
 }
 
 export function getI18nLanguage() {
@@ -90,7 +78,7 @@ export function getLanguagePreferenceFlag(preference: LanguagePreference) {
 }
 
 export function translate(key: string, params: Record<string, string | number> = {}, language = currentLanguage) {
-  const value = translations[language][key] ?? translations.en[key] ?? key;
+  const value = translations.ar[key] ?? key;
 
   return typeof value === 'function' ? value(params) : value;
 }
