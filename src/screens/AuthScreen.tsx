@@ -51,7 +51,7 @@ export function AuthScreen({ navigation, route }: Props) {
       Alert.alert('بيانات ناقصة', 'أكمل جميع الحقول المطلوبة.');
       return;
     }
-    if (mode === 'register' && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim())) {
+    if (mode === 'register' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       Alert.alert('البريد الإلكتروني غير صحيح', 'أدخل بريداً إلكترونياً صالحاً.');
       return;
     }
