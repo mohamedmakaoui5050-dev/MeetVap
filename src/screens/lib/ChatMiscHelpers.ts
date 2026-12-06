@@ -3,6 +3,7 @@ import type { AppLanguage } from '../../i18n';
 import type { AuthUser, Message } from '../../types/domain';
 
 const CHAT_DATE_LOCALE_BY_LANGUAGE: Record<AppLanguage, string> = {
+  ar: 'ar-DZ',
   az: 'az-AZ',
   de: 'de-DE',
   en: 'en-US',
@@ -15,6 +16,7 @@ const CHAT_DATE_LOCALE_BY_LANGUAGE: Record<AppLanguage, string> = {
   tr: 'tr-TR',
 };
 const CHAT_TODAY_BY_LANGUAGE: Record<AppLanguage, string> = {
+  ar: 'اليوم',
   az: 'Bu gün',
   de: 'Heute',
   en: 'Today',
