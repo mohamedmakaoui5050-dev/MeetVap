@@ -1,4 +1,5 @@
 import { Request, Router } from 'express';
+import { randomBytes } from 'crypto';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
@@ -89,6 +90,73 @@ authRoutes.get('/username-availability', async (req, res, next) => {
     res.json({
       available: !existing,
       username: input.username,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRoutes.post('/guest', async (req, res, next) => {
+  try {
+    await assertRequestDeviceAllowed(req, { required: true });
+    const locale = typeof req.body?.locale === 'string' ? req.body.locale.slice(0, 12) : null;
+    const platform = typeof req.body?.platform === 'string' ? req.body.platform.slice(0, 32) : null;
+    await enforceRateLimit(getRequestIp(req) ?? 'unknown', 'guest-login', 10);
+
+    let user;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const guestCode = randomBytes(5).toString('hex');
+      try {
+        user = await prisma.user.create({
+          data: {
+            displayName: `زائر ${guestCode.slice(0, 6)}`,
+            username: `guest_${guestCode}`,
+            passwordHash: null,
+            email: null,
+            hideNickname: false,
+            termsAcceptedAt: new Date(),
+            termsAcceptedIpAddress: getRequestIp(req),
+            termsAcceptedLocale: locale,
+            termsAcceptedPlatform: platform,
+            termsVersion: CURRENT_TERMS_VERSION,
+            useGroupAliases: true,
+            registrationIpAddress: getRequestIp(req),
+            registrationLocale: locale,
+            registrationPlatform: platform,
+            registrationUserAgent: req.get('user-agent') ?? null,
+          },
+        });
+        break;
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002' || attempt === 4) {
+          throw error;
+        }
+      }
+    }
+
+    if (!user) throw new HttpError(503, 'Could not create a guest session. Please try again.');
+    const publicShareCode = await ensureUserPublicShareCode(user.id);
+    const authUser = { ...toAuthUser(user), publicShareCode, preventPeerScreenshots: true };
+    const token = signAccessToken(authUser);
+    const clientMetadata = getRequestClientMetadata(req, platform ?? undefined);
+
+    await prisma.session.create({
+      data: {
+        ...getClientMetadataWriteData(clientMetadata),
+        expiresAt: new Date(Date.now() + (30 * 24 * 60 * 60 * 1000)),
+        ipAddress: getRequestIp(req),
+        locale,
+        platform,
+        publicApiUrl: getPublicApiUrlForRequest(req),
+        tokenHash: hashAccessToken(token),
+        userAgent: req.get('user-agent') ?? null,
+        userId: user.id,
+      },
+    });
+
+    res.status(201).json({
+      token,
+      user: { ...serializeUser({ ...user, publicShareCode }, { revealNickname: true }), preventPeerScreenshots: true },
     });
   } catch (error) {
     next(error);
