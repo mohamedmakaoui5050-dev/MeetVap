@@ -417,7 +417,7 @@ export default function App() {
 }
 
 function isLanguagePreference(value: string | null): value is LanguagePreference {
-  return value === 'system' || value === 'en' || value === 'tr' || value === 'ru';
+  return value === 'system' || value === 'ar' || value === 'en' || value === 'tr' || value === 'ru';
 }
 
 function getErrorMessage(error: unknown) {
