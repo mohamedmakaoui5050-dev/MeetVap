@@ -18,8 +18,8 @@ export class ApiError extends Error {
   }
 }
 
-const MEETVAP_PROHIBITED_NAME_MESSAGE = 'Using "MeetVap" is prohibited by system';
-const OBJECTIONABLE_CONTENT_MESSAGE = 'This content is not allowed by MeetVap community rules';
+const MEETVAP_PROHIBITED_NAME_MESSAGE = 'Using "Mawadda" is prohibited by system';
+const OBJECTIONABLE_CONTENT_MESSAGE = 'This content is not allowed by Mawadda community rules';
 
 export async function apiRequest<T>(path: string, options: RequestOptions): Promise<T> {
   const { authToken, maskBody: _maskBody, serverUrl, ...fetchOptions } = options;

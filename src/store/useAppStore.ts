@@ -4,7 +4,7 @@ import { AppState as NativeAppState, Appearance } from 'react-native';
 
 import { ApiError } from '../lib/api';
 import { AppLanguage, isLanguagePreference, LanguagePreference, resolveLanguage, setI18nLanguage, t } from '../i18n';
-import { acknowledgeBulkMessageDeletions, acknowledgeBulkMessageEdits, acknowledgeBulkMessageStatusUpdates, acknowledgeMessageContent, acknowledgeMessageDeletions, acknowledgeMessageEdits, acknowledgeMessageStatusUpdates, addContact, addGroupAdmins as addGroupAdminsRequest, addGroupMembers as addGroupMembersRequest, blockUser, bulkDeleteConversations, checkUsernameAvailability, createDirectConversation, createForwardedMessage, createGroupConversation, createMediaMessage, createScheduledMessage, createStatus as createStatusRequest, createTextMessage, createVoiceMessage, createVoiceRoomConversation, declineGroupInvite as declineGroupInviteRequest, deleteAccount as deleteAccountRequest, deleteCallMessageByCallId as deleteCallMessageByCallIdRequest, deleteContact as deleteContactRequest, deleteConversation as deleteConversationRequest, deleteConversationForAnyone as deleteConversationForAnyoneRequest, deleteGroup as deleteGroupRequest, deleteMessage as deleteMessageRequest, deleteScheduledMessage as deleteScheduledMessageRequest, deleteStatus as deleteStatusRequest, editMessage as editMessageRequest, getCatalogConfig, getHelpConfig, getMe, getStatusSummary, getSubscriptionStatus as getSubscriptionStatusRequest, listBlockedUsers, listBulkMessageDeletions, listBulkMessageStatusUpdates, listContacts, listConversationDeltas, listConversations, listMessageDeletions, listMessageEdits, listMessages, listMessageStatusUpdates, listPendingMessages, listStatuses, login, markAllConversationsRead, markConversationRead, markStatusViewed as markStatusViewedRequest, openDisappearingMessage as openDisappearingMessageRequest, reactToMessage as reactToMessageRequest, register, removeGroupMember as removeGroupMemberRequest, replyToStatus as replyToStatusRequest, reportContent, revokeGroupAdmin as revokeGroupAdminRequest, transferGroupOwnership as transferGroupOwnershipRequest, unblockUser, unregisterPushTokens, updateConversationMute as updateConversationMuteRequest, updateDisappearingMessages as updateDisappearingMessagesRequest, updateGroupAlias as updateGroupAliasRequest, updateGroupAvatar as updateGroupAvatarRequest, updateGroupSettings as updateGroupSettingsRequest, updateGroupTitle as updateGroupTitleRequest, updateMyAvatar, updateMyPassword, updateMyProfile, updatePrivacy as updatePrivacyRequest, uploadMediaFile } from '../lib/backend';
+import { acknowledgeBulkMessageDeletions, acknowledgeBulkMessageEdits, acknowledgeBulkMessageStatusUpdates, acknowledgeMessageContent, acknowledgeMessageDeletions, acknowledgeMessageEdits, acknowledgeMessageStatusUpdates, addContact, addGroupAdmins as addGroupAdminsRequest, addGroupMembers as addGroupMembersRequest, blockUser, bulkDeleteConversations, checkUsernameAvailability, createGuestSession, createDirectConversation, createForwardedMessage, createGroupConversation, createMediaMessage, createScheduledMessage, createStatus as createStatusRequest, createTextMessage, createVoiceMessage, createVoiceRoomConversation, declineGroupInvite as declineGroupInviteRequest, deleteAccount as deleteAccountRequest, deleteCallMessageByCallId as deleteCallMessageByCallIdRequest, deleteContact as deleteContactRequest, deleteConversation as deleteConversationRequest, deleteConversationForAnyone as deleteConversationForAnyoneRequest, deleteGroup as deleteGroupRequest, deleteMessage as deleteMessageRequest, deleteScheduledMessage as deleteScheduledMessageRequest, deleteStatus as deleteStatusRequest, editMessage as editMessageRequest, getCatalogConfig, getHelpConfig, getMe, getStatusSummary, getSubscriptionStatus as getSubscriptionStatusRequest, listBlockedUsers, listBulkMessageDeletions, listBulkMessageStatusUpdates, listContacts, listConversationDeltas, listConversations, listMessageDeletions, listMessageEdits, listMessages, listMessageStatusUpdates, listPendingMessages, listStatuses, login, markAllConversationsRead, markConversationRead, markStatusViewed as markStatusViewedRequest, openDisappearingMessage as openDisappearingMessageRequest, reactToMessage as reactToMessageRequest, register, removeGroupMember as removeGroupMemberRequest, replyToStatus as replyToStatusRequest, reportContent, revokeGroupAdmin as revokeGroupAdminRequest, transferGroupOwnership as transferGroupOwnershipRequest, unblockUser, unregisterPushTokens, updateConversationMute as updateConversationMuteRequest, updateDisappearingMessages as updateDisappearingMessagesRequest, updateGroupAlias as updateGroupAliasRequest, updateGroupAvatar as updateGroupAvatarRequest, updateGroupSettings as updateGroupSettingsRequest, updateGroupTitle as updateGroupTitleRequest, updateMyAvatar, updateMyPassword, updateMyProfile, updatePrivacy as updatePrivacyRequest, uploadMediaFile } from '../lib/backend';
 import type { ConversationMuteDurationMinutes } from '../lib/conversationMute';
 import type { ConversationListFilter } from '../lib/conversationList';
 import type { DisappearingMessagesDurationMinutes } from '../lib/disappearingMessages';
@@ -384,11 +384,12 @@ export type AppState = {
   setDecoyOfflineMode: (isDecoyOffline: boolean) => Promise<void>;
   saveServerUrl: (serverUrl: string) => Promise<void>;
   updateAccountServerUrl: (accountId: string, serverUrl: string) => Promise<void>;
+  signInAsGuest: () => Promise<void>;
   signInWithPassword: (username: string, password: string) => Promise<void>;
   switchAccount: (accountId: string) => Promise<void>;
   removeAccount: (accountId: string) => Promise<void>;
   checkRegistrationUsernameAvailability: (username: string) => Promise<{ available: boolean; username: string }>;
-  registerWithPassword: (displayName: string, username: string, password: string) => Promise<void>;
+  registerWithPassword: (displayName: string, username: string, email: string, password: string) => Promise<void>;
   deleteAccountForever: (password: string) => Promise<void>;
   wipeChatsOnlyData: (preservePeerConversationIds?: string[]) => Promise<void>;
   loadConversations: (query?: string, filter?: ConversationListFilter, options?: { refresh?: boolean }) => Promise<void>;
@@ -864,6 +865,72 @@ export const useAppStore: UseBoundStore<StoreApi<AppState>> = create<AppState>((
     void syncNativeAccountCredentials();
   },
 
+  async signInAsGuest() {
+    if (getActiveCallSession() || getActiveMeetingSession()) throw new Error(t('endCallBeforeSwitchingAccount'));
+    if ((await listActiveLiveLocationShares()).length > 0) throw new Error(t('stopLiveLocationBeforeSwitchingAccount'));
+    const { response, serverUrl } = await requestFromMainServer((candidateServerUrl) => (
+      createGuestSession(candidateServerUrl)
+    ));
+    const serverInstanceId = await getServerInstanceId(serverUrl);
+    await drainSessionWork();
+    const account = await saveAuthenticatedAccount({
+      canonicalServerUrl: DEFAULT_SERVER_URL,
+      routingMode: 'main-dns-pool',
+      serverInstanceId,
+      serverUrl,
+      token: response.token,
+      user: response.user,
+    });
+    await configureMessageDatabase(account.databaseName);
+    await Promise.all([setStoredCallLogs([]), setStoredSubscriptionStatus(createEmptySubscriptionStatus())]);
+    isLocalSessionResetting = false;
+    void syncNativeAccountCredentials();
+
+    locallyClearedAfterByConversation.clear();
+    resolvedLocalClearBoundaryConversationIds.clear();
+    olderLocalMessageRequests.clear();
+    olderLocalMessagesExhaustedBeforeByConversation.clear();
+    setActiveCallSession(null);
+    set({
+      accounts: await listSavedAccounts(),
+      activeAccountId: account.accountId,
+      appDomains: [],
+      blockedUsers: [],
+      blockedUsersLastFetchedAt: 0,
+      callLogs: [],
+      catalogUrl: null,
+      connectionNotice: null,
+      connectionStatus: 'unknown',
+      helpUrl: null,
+      contacts: [],
+      conversations: [],
+      conversationsNextOffset: 0,
+      conversationsQuery: '',
+      hasLoadedConversations: false,
+      hasMoreConversations: false,
+      isCheckingSubscription: true,
+      isLoadingMoreConversations: false,
+      messagesByConversation: {},
+      hasUnviewedStatuses: false,
+      statusGroups: [],
+      statusSummaryLastFetchedAt: 0,
+      unviewedStatusAuthorIds: [],
+      subscriptionStatus: null,
+      unreadConversationIds: [],
+      serverUrl,
+      uploadProgressByMessageId: {},
+      user: response.user,
+    });
+    try {
+      await useAppStore.getState().refreshSubscriptionStatus();
+      void refreshRemoteMessageDeliveryDiagnostics().catch(() => undefined);
+      void useAppStore.getState().loadCatalogUrl().catch(() => undefined);
+      void useAppStore.getState().loadHelpUrl().catch(() => undefined);
+    } catch {
+      set({ connectionNotice: t('noConnectionMessagesSync'), connectionStatus: 'offline' });
+    }
+  },
+
   async signInWithPassword(username, password) {
     if (getActiveCallSession() || getActiveMeetingSession()) throw new Error(t('endCallBeforeSwitchingAccount'));
     if ((await listActiveLiveLocationShares()).length > 0) throw new Error(t('stopLiveLocationBeforeSwitchingAccount'));
@@ -1055,11 +1122,11 @@ export const useAppStore: UseBoundStore<StoreApi<AppState>> = create<AppState>((
     return response;
   },
 
-  async registerWithPassword(displayName, username, password) {
+  async registerWithPassword(displayName, username, email, password) {
     if (getActiveCallSession() || getActiveMeetingSession()) throw new Error(t('endCallBeforeSwitchingAccount'));
     if ((await listActiveLiveLocationShares()).length > 0) throw new Error(t('stopLiveLocationBeforeSwitchingAccount'));
     const { response, serverUrl } = await requestFromMainServer((candidateServerUrl) => (
-      register(candidateServerUrl, { displayName, password, username })
+      register(candidateServerUrl, { displayName, email, password, username })
     ));
     const serverInstanceId = await getServerInstanceId(serverUrl);
     await drainSessionWork();

@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, customization-work]
   pull_request:
     branches: [main]
 
@@ -89,3 +90,64 @@ jobs:
         run: |
           mapfile -t files < <(find catalog help -type f -name '*.php' -print)
           for file in "${files[@]}"; do php -l "$file"; done
+
+  android-release-apk:
+    name: Build standalone Mawadda Android APK
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/customization-work') || (github.event_name == 'pull_request' && github.head_ref == 'customization-work')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Configure preinstalled Android SDK
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          if [ ! -d "$SDK_ROOT/platforms/android-35" ] || [ ! -d "$SDK_ROOT/build-tools/35.0.0" ]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+            if [ ! -x "$SDKMANAGER" ]; then
+              SDKMANAGER="$(command -v sdkmanager || true)"
+            fi
+            if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+              echo "Android SDK 35 is missing and sdkmanager is unavailable"
+              exit 1
+            fi
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+            "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
+          fi
+      - name: Install JavaScript dependencies
+        run: npm ci
+      - name: Generate temporary release signing key
+        shell: bash
+        run: |
+          STORE_PASS="$(openssl rand -hex 24)"
+          KEY_PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -v -storetype JKS -keystore android/app/mawadda-release.keystore -storepass "$STORE_PASS" -alias mawadda-upload -keypass "$KEY_PASS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Mawadda,O=Mawadda,C=DZ"
+          {
+            echo "MYAPP_UPLOAD_STORE_FILE=mawadda-release.keystore"
+            echo "MYAPP_UPLOAD_STORE_PASSWORD=$STORE_PASS"
+            echo "MYAPP_UPLOAD_KEY_ALIAS=mawadda-upload"
+            echo "MYAPP_UPLOAD_KEY_PASSWORD=$KEY_PASS"
+          } > android/keystore.properties
+      - name: Build standalone release APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease --no-daemon
+      - name: Upload standalone Mawadda APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mawadda-android-standalone-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14

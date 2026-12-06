@@ -6,7 +6,7 @@ import { getNativeAppBuildNumber, getNativeAppVersion } from '../native/CallNati
 
 const MAX_HEADER_VALUE_LENGTH = 64;
 const CLIENT_CAPABILITIES = ['livekit-pool', 'app-attestation', 'multi-account'];
-const INSTALLATION_ID_STORAGE_KEY = 'meetvap.clientInstallationId.v1';
+const INSTALLATION_ID_STORAGE_KEY = 'mawadda.clientInstallationId.v1';
 let cachedInstallationId: string | null = null;
 let installationIdRequest: Promise<string> | null = null;
 let cachedNativeAppVersion: string | null = null;

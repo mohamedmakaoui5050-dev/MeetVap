@@ -1,32 +1,35 @@
 {
   "serverRole": "main",
-  "serverInstanceId": "meetvap-main",
+  "serverInstanceId": "mawadda-main",
   "publicApi": {
-    "defaultHost": "mm.meetvap.com",
+    "defaultHost": "mawadda-api-production.up.railway.app",
     "endpoints": [
       {
-        "host": "mm.meetvap.com",
-        "url": "https://mm.meetvap.com",
+        "host": "mawadda-api-production.up.railway.app",
+        "url": "https://mawadda-api-production.up.railway.app",
         "mode": "direct",
-        "meetUrl": "https://meet.meetvap.com",
-        "shareUrl": "https://meetvap.com"
-      },
-      {
-        "host": "sub.meetvap.ru",
-        "url": "https://sub.meetvap.ru",
-        "mode": "relay",
-        "meetUrl": "https://meet.meetvap.ru",
-        "shareUrl": "https://web.meetvap.ru"
+        "shareUrl": "https://mawadda-api-production.up.railway.app"
       }
     ]
   },
-  "appdomains": [],
+  "appVersions": {
+    "android": {
+      "latest": "0.1.0",
+      "minimum": "0.1.0",
+      "storeUrl": "https://mawadda-api-production.up.railway.app"
+    },
+    "ios": {
+      "latest": "0.1.0",
+      "minimum": "0.1.0",
+      "storeUrl": "https://mawadda-api-production.up.railway.app"
+    }
+  },
   "attestation": {
     "androidRequiredBuild": 999999,
     "bootstrapGraceMinutes": 15,
     "challengeTtlMinutes": 2,
     "iosRequiredBuild": 999999,
-    "legacyAllowUntil": "2026-09-01T00:00:00.000Z",
+    "legacyAllowUntil": null,
     "mode": "observe",
     "platforms": {
       "android": "observe",
@@ -35,24 +38,6 @@
     "trustTtlHours": 24,
     "unevaluatedRetryAfterSeconds": 300
   },
-  "catalog": {
-    "url": "https://catalog.meetvap.com/index.php"
-  },
-  "help": {
-    "url": "https://help.meetvap.com/index.php"
-  },
-  "appVersions": {
-    "android": {
-      "latest": "21.6",
-      "minimum": "19.8",
-      "storeUrl": "https://play.google.com/store/apps/details?id=com.meetvap.messenger&hl=en"
-    },
-    "ios": {
-      "latest": "18.7",
-      "minimum": "17.8",
-      "storeUrl": "https://apps.apple.com/tr/app/meetvap/id6767963508"
-    }
-  },
   "maintenance": {
     "cleanupIntervalMinutes": 15,
     "expiredSessionRetentionDays": 7,
@@ -60,18 +45,12 @@
     "partialUploadRetentionHours": 24,
     "staleCallTimeoutHours": 12
   },
-  "retention": {
-    "clientContentAckHours": 72,
-    "textMessageDays": 30,
-    "mediaMessageDays": 15,
-    "locationMessageDays": 10
-  },
   "messageQueue": {
+    "activePushTokenDays": 45,
     "hardDeleteMinBuild": {
       "android": 175,
       "ios": 178
-    },
-    "activePushTokenDays": 45
+    }
   },
   "pushNotifications": {
     "messageTtlHours": 72,
@@ -80,6 +59,17 @@
   },
   "premium": {
     "trialDays": 15
+  },
+  "rateLimits": {
+    "mediaMessagesPerMinute": 20,
+    "textMessagesPerMinute": 90,
+    "uploadsPerMinute": 24
+  },
+  "retention": {
+    "clientContentAckHours": 72,
+    "locationMessageDays": 10,
+    "mediaMessageDays": 15,
+    "textMessageDays": 30
   },
   "uploads": {
     "maxAttachmentBytes": 1073741824,
@@ -90,10 +80,5 @@
   "webMediaCache": {
     "maxSingleMediaBytes": 524288000,
     "maxTotalBytes": 10737418240
-  },
-  "rateLimits": {
-    "textMessagesPerMinute": 90,
-    "mediaMessagesPerMinute": 20,
-    "uploadsPerMinute": 24
   }
 }

@@ -60,8 +60,21 @@ const CHAT_FILTERS: { key: ChatFilter; label: string }[] = [
   { key: 'groups', label: 'groups' },
   { key: 'favorites', label: 'favorites' },
 ];
+const DEFAULT_CHAT_ROOMS = [
+  { id: 'general', title: 'الغرفة العامة', subtitle: 'تعارف ودردشة للجميع', icon: 'chatbubbles-outline' },
+  { id: 'algeria', title: 'الجزائر', subtitle: 'أهل الجزائر', icon: 'flag-outline' },
+  { id: 'friends', title: 'الأصدقاء', subtitle: 'تعارف وصداقات', icon: 'people-outline' },
+  { id: 'talk', title: 'النقاش والحوار', subtitle: 'شارك أفكارك وآراءك', icon: 'chatbox-ellipses-outline' },
+  { id: 'games', title: 'الألعاب', subtitle: 'تحديات وألعاب جماعية', icon: 'game-controller-outline' },
+  { id: 'sports', title: 'الرياضة', subtitle: 'أخبار ومناقشات رياضية', icon: 'football-outline' },
+  { id: 'technology', title: 'التكنولوجيا', subtitle: 'هواتف وتقنية وتطبيقات', icon: 'hardware-chip-outline' },
+  { id: 'entertainment', title: 'الترفيه', subtitle: 'مرح ومواضيع متنوعة', icon: 'happy-outline' },
+  { id: 'music', title: 'الموسيقى والفن', subtitle: 'فن وإبداع ومواهب', icon: 'musical-notes-outline' },
+  { id: 'night', title: 'سهرات الأصدقاء', subtitle: 'دردشة المساء', icon: 'moon-outline' },
+] as const;
 const APP_FEATURES_ICON_COLOR = '#facc15';
 const DATE_LOCALE_BY_LANGUAGE: Record<AppLanguage, string> = {
+  ar: 'ar-DZ',
   az: 'az-AZ',
   de: 'de-DE',
   en: 'en-US',
@@ -747,81 +760,39 @@ export function ChatsScreen() {
 
   return (
     <ScreenBackground style={styles.screen}>
-      <View style={styles.topTools}>
-        <View style={styles.searchWrap}>
-          <Ionicons color={colors.mutedText} name="search" size={18} />
-          <TextInput
-            autoCapitalize="none"
-            autoCorrect={false}
-            onChangeText={(value) => {
-              noteHighPriorityUiActivity(700);
-              setSearch(value);
-            }}
-            placeholder={t('search')}
-            placeholderTextColor={colors.mutedText}
-            style={styles.searchInput}
-            value={search}
-          />
-          {isSearchPending ? (
-            <ActivityIndicator color={colors.primary} size="small" />
-          ) : search ? (
-            <Pressable onPress={() => setSearch('')} style={styles.clearSearch}>
-              <Ionicons color={colors.mutedText} name="close-circle" size={18} />
-            </Pressable>
-          ) : null}
-        </View>
+      <View style={styles.roomsIntro}>
+        <Text style={styles.roomsHeading}>غرف الدردشة</Text>
+        <Text style={styles.roomsSubheading}>اختر غرفة وابدأ الحديث مع الأعضاء</Text>
       </View>
-      <View style={styles.filterRow}>
-        {CHAT_FILTERS.map((filter) => {
-          const isActive = activeFilter === filter.key;
-
+      <ScrollView contentContainerStyle={styles.roomsList} showsVerticalScrollIndicator={false}>
+        {DEFAULT_CHAT_ROOMS.map((room) => {
+          const existingRoom = conversations.find((conversation) =>
+            conversation.type === 'GROUP' && conversation.title === room.title,
+          );
           return (
             <Pressable
-              key={filter.key}
-              onPress={() => handleFilterChange(filter.key)}
-              style={({ pressed }) => [styles.filterChip, isActive && styles.filterChipActive, pressed && styles.filterChipPressed]}
+              key={room.id}
+              onPress={() => existingRoom ? openChat(existingRoom) : navigation.navigate('NewGroup')}
+              style={({ pressed }) => [styles.roomCard, pressed && styles.roomCardPressed]}
             >
-              <Text style={[styles.filterChipText, isActive && styles.filterChipTextActive]}>{t(filter.label)}</Text>
+              <View style={styles.roomIcon}>
+                <Ionicons color={colors.primary} name={room.icon} size={25} />
+              </View>
+              <View style={styles.roomText}>
+                <Text style={styles.roomTitle}>{room.title}</Text>
+                <Text numberOfLines={1} style={styles.roomSubtitle}>{room.subtitle}</Text>
+              </View>
+              <View style={styles.roomMembers}>
+                <Ionicons color={colors.mutedText} name="people-outline" size={14} />
+                <Text style={styles.roomMembersText}>{existingRoom?.memberCount ?? 0}</Text>
+              </View>
+              <Ionicons color={colors.mutedText} name="chevron-back" size={18} />
             </Pressable>
           );
         })}
-      </View>
-
-      <FlatList
-        contentContainerStyle={listContentStyle}
-        data={displayedConversationIds}
-        extraData={`${isDarkMode}:${activeFilter}:${language}:${unviewedStatusAuthorKey}`}
-        initialNumToRender={12}
-        keyExtractor={keyExtractor}
-        maxToRenderPerBatch={10}
-        removeClippedSubviews
-        ListEmptyComponent={(
-          <View style={styles.empty}>
-            <Ionicons color={colors.primary} name="chatbubbles-outline" size={44} />
-            <Text style={styles.emptyTitle}>{emptyTitle}</Text>
-            <Text style={styles.emptyText}>{emptyText}</Text>
-            {!trimmedSearch && activeFilter === 'all' ? (
-              <Pressable onPress={() => navigation.navigate('NewChat')} style={styles.emptyActionButton}>
-                <Text style={styles.emptyActionButtonText}>{t('newChat')}</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        )}
-        ListFooterComponent={isLoadingMoreConversations ? (
-          <View style={styles.listFooterLoader}>
-            <ActivityIndicator color={colors.primary} />
-          </View>
-        ) : null}
-        onEndReached={loadNextConversationPage}
-        onEndReachedThreshold={0.45}
-        onScrollBeginDrag={() => noteHighPriorityUiActivity(900)}
-        renderItem={renderConversationRow}
-        refreshing={isRefreshingConversations}
-        onRefresh={refreshConversations}
-        windowSize={8}
-      />
-      <Pressable onPress={() => navigation.navigate('NewChat')} style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}>
-        <Ionicons color={colors.white} name="chatbubble-ellipses" size={26} />
+      </ScrollView>
+      <Pressable onPress={() => navigation.navigate('NewGroup')} style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}>
+        <Ionicons color={colors.white} name="add" size={29} />
       </Pressable>
       <Modal animationType="fade" transparent visible={isHeaderMenuVisible} onRequestClose={closeHeaderMenu}>
         <Pressable onPress={closeHeaderMenu} style={styles.headerMenuBackdrop}>
@@ -1226,6 +1197,19 @@ function formatSubscriptionInfoDate(value: string | null | undefined, language: 
 
 function createStyles() {
   return StyleSheet.create({
+  roomsIntro: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
+  roomsHeading: { color: colors.textPrimary, fontSize: 22, fontWeight: '900', textAlign: 'right' },
+  roomsSubheading: { color: colors.mutedText, fontSize: 13, marginTop: 5, textAlign: 'right' },
+  roomsList: { paddingHorizontal: spacing.md, paddingBottom: 110, gap: 10 },
+  roomCard: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, flexDirection: 'row-reverse', minHeight: 78, paddingHorizontal: 14, paddingVertical: 10 },
+  roomCardPressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
+  roomIcon: { alignItems: 'center', backgroundColor: colors.primary + '18', borderRadius: 15, height: 48, justifyContent: 'center', width: 48 },
+  roomText: { flex: 1, marginHorizontal: 12 },
+  roomTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', textAlign: 'right' },
+  roomSubtitle: { color: colors.mutedText, fontSize: 12, marginTop: 4, textAlign: 'right' },
+  roomMembers: { alignItems: 'center', flexDirection: 'row', gap: 4, marginEnd: 8 },
+  roomMembersText: { color: colors.mutedText, fontSize: 12, fontWeight: '700' },
+
   badge: {
     alignItems: 'center',
     backgroundColor: colors.secondary,

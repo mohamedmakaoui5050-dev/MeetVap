@@ -640,7 +640,7 @@ async function sendFcmNotifications(tokens: StoredPushToken[], input: {
             android: {
               ...baseMessage.android,
               notification: {
-                clickAction: 'meetvap',
+                clickAction: 'mawadda',
                 channelId: input.channelId,
                 priority: input.priority === 'high' ? 'max' : 'default',
                 ...(input.imageUrl ? { imageUrl: input.imageUrl } : {}),

@@ -4,8 +4,6 @@ import { useEffect, useState } from 'react';
 import { colors } from '../theme/colors';
 import { useThemeColors } from '../theme/useThemeColors';
 
-const meetVapLogo = require('../../assets/icon.png');
-const MEETVAP_LOGO_URI = 'meetvap://logo';
 
 type Props = {
   label?: string | null;
@@ -19,8 +17,8 @@ export function Avatar({ label, onPress, size = 48, uri }: Props) {
   styles = createStyles();
   const [hasImageError, setImageError] = useState(false);
   const initial = label?.trim().slice(0, 1).toUpperCase() || '?';
-  const shouldUseMeetVapLogo = uri === MEETVAP_LOGO_URI;
-  const shouldShowImage = shouldUseMeetVapLogo || (!!uri && !hasImageError);
+  const isMawaddaSystemAvatar = uri === 'mawadda://logo';
+  const shouldShowImage = !!uri && !isMawaddaSystemAvatar && !hasImageError;
 
   useEffect(() => {
     setImageError(false);
@@ -31,7 +29,7 @@ export function Avatar({ label, onPress, size = 48, uri }: Props) {
       {shouldShowImage ? (
         <Image
           onError={() => setImageError(true)}
-          source={shouldUseMeetVapLogo ? meetVapLogo : { uri: uri ?? '' }}
+          source={{ uri: uri ?? '' }}
           style={[styles.image, { height: size, width: size, borderRadius: size / 2 }]}
         />
       ) : (

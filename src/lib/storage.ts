@@ -44,7 +44,7 @@ function isAuthUser(value: unknown): value is import('../types/domain').AuthUser
     'displayName' in value && typeof value.displayName === 'string';
 }
 
-export const DEFAULT_SERVER_URL = 'https://mm.meetvap.com';
+export const DEFAULT_SERVER_URL = 'https://mawadda-api-production.up.railway.app';
 export type ErasePinAlertConfig = {
   message: string;
   sendLiveLocation?: boolean;

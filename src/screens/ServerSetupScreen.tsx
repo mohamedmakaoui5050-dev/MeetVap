@@ -42,7 +42,7 @@ export function ServerSetupScreen({ navigation }: Props) {
   return (
     <KeyboardAvoidingView behavior={Platform.select({ ios: 'padding' })} style={styles.screen}>
       <View style={styles.hero}>
-        <Text style={styles.brand}>MeetVap</Text>
+        <Text style={styles.brand}>مودة</Text>
         <Text style={styles.subtitle}>{t('serverSetupSubtitle')}</Text>
       </View>
 
