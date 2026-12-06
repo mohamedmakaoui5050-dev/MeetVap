@@ -217,6 +217,19 @@ export type AttestationSubmitResponse = {
   status: 'TRUSTED' | 'UNTRUSTED' | 'PENDING' | 'FAILED';
 };
 
+export async function createGuestSession(serverUrl: string) {
+  const response = await apiRequest<BackendAuthResponse>('/auth/guest', {
+    body: JSON.stringify({
+      locale: getDeviceLanguage(),
+      platform: Platform.OS,
+    }),
+    method: 'POST',
+    serverUrl,
+  });
+
+  return { ...response, user: mapUser(response.user, serverUrl) };
+}
+
 export async function register(serverUrl: string, input: { displayName: string; email: string; username: string; password: string }) {
   const response = await apiRequest<BackendAuthResponse>('/auth/register', {
     body: JSON.stringify({
