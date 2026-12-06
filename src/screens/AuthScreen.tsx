@@ -26,6 +26,7 @@ export function AuthScreen({ navigation, route }: Props) {
   const language = useAppStore((state) => state.language);
   const languagePreference = useAppStore((state) => state.languagePreference);
   const checkRegistrationUsernameAvailability = useAppStore((state) => state.checkRegistrationUsernameAvailability);
+  const signInAsGuest = useAppStore((state) => state.signInAsGuest);
   const signInWithPassword = useAppStore((state) => state.signInWithPassword);
   const registerWithPassword = useAppStore((state) => state.registerWithPassword);
   const setLanguagePreference = useAppStore((state) => state.setLanguagePreference);
@@ -44,6 +45,27 @@ export function AuthScreen({ navigation, route }: Props) {
   const [isLanguageModalVisible, setLanguageModalVisible] = useState(false);
   const [unreachableHostname, setUnreachableHostname] = useState<string | null>(null);
   const [aliasResolutionError, setAliasResolutionError] = useState<LoginAliasResolutionError | null>(null);
+
+  async function handleGuestSignIn() {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      await signInAsGuest();
+      if (route.name === 'AddAccount') navigation.navigate('MainTabs');
+    } catch (error) {
+      if (error instanceof AccountLimitError) {
+        Alert.alert(t('accountLimitTitle'), t('accountLimitReached'));
+        return;
+      }
+      if (error instanceof LoginHostUnavailableError) {
+        setUnreachableHostname(error.hostname);
+        return;
+      }
+      Alert.alert('تعذر الدخول كزائر', error instanceof Error ? error.message : t('pleaseTryAgain'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   async function handleSubmit() {
     if (!username.trim() || !password.trim() || (mode === 'register' && !email.trim())) {
@@ -203,7 +225,7 @@ export function AuthScreen({ navigation, route }: Props) {
           <View style={styles.welcomeActions}>
             <Pressable
               accessibilityRole="button"
-              onPress={() => Alert.alert('الدخول كزائر', 'ميزة الدخول كزائر غير مفعّلة في النظام الحالي.')}
+              onPress={() => { void handleGuestSignIn(); }}
               style={({ pressed }) => [styles.welcomeChoice, pressed && styles.welcomeChoicePressed]}
             >
               <View style={styles.welcomeChoiceIcon}>
