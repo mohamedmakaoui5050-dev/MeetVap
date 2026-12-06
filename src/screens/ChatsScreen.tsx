@@ -62,6 +62,7 @@ const CHAT_FILTERS: { key: ChatFilter; label: string }[] = [
 ];
 const APP_FEATURES_ICON_COLOR = '#facc15';
 const DATE_LOCALE_BY_LANGUAGE: Record<AppLanguage, string> = {
+  ar: 'ar-DZ',
   az: 'az-AZ',
   de: 'de-DE',
   en: 'en-US',
