@@ -32,19 +32,7 @@ const groupTitleSchema = z
     message: MEETVAP_PROHIBITED_NAME_MESSAGE,
   });
 
-const usernameSchema = z
-  .string()
-  .trim()
-  .min(6)
-  .max(32)
-  .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscore')
-  .transform((value) => value.toLowerCase())
-  .refine((value) => !containsObjectionableContent(value), {
-    message: OBJECTIONABLE_CONTENT_MESSAGE,
-  })
-  .refine((value) => value !== 'mawadda', {
-    message: MEETVAP_PROHIBITED_NAME_MESSAGE,
-  });
+const usernameSchema = z.string().trim().min(1).max(80);
 
 export const registerSchema = z.object({
   displayName: displayNameSchema,
@@ -74,7 +62,7 @@ export const loginSchema = z.object({
   platform: z.string().trim().min(1).max(32).optional(),
   termsAccepted: z.literal(true),
   termsVersion: z.literal(CURRENT_TERMS_VERSION),
-  username: z.string().trim().min(1).transform((value) => value.toLowerCase()),
+  username: z.string().trim().min(1).max(80),
 });
 
 export const deleteAccountSchema = z.object({
