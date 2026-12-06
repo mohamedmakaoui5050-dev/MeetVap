@@ -1,5 +1,7 @@
 import * as Localization from 'expo-localization';
 
+import { ar } from './ar';
+
 import { az } from './az';
 import { de } from './de';
 import { en } from './en';
@@ -17,6 +19,7 @@ export { APP_LANGUAGES, LANGUAGE_PREFERENCES } from './types';
 export type { AppLanguage, LanguagePreference, TranslationValue } from './types';
 
 const translations: Record<AppLanguage, Record<string, TranslationValue>> = {
+  ar,
   az,
   de,
   en,
@@ -30,6 +33,7 @@ const translations: Record<AppLanguage, Record<string, TranslationValue>> = {
 };
 
 const languageMetadata: Record<LanguagePreference, { flag: string; label: string }> = {
+  ar: { flag: '🇩🇿', label: 'العربية' },
   az: { flag: '🇦🇿', label: 'Azərbaycanca' },
   de: { flag: '🇩🇪', label: 'Deutsch' },
   en: { flag: '🇬🇧', label: 'English' },
@@ -49,6 +53,10 @@ export function getDeviceLanguage(): AppLanguage {
   const locale = Localization.getLocales()[0];
   const languageCode = locale?.languageCode?.toLowerCase();
   const languageTag = locale?.languageTag?.toLowerCase();
+
+  if (languageCode === 'ar' || languageTag?.startsWith('ar-')) {
+    return 'ar';
+  }
 
   if (languageTag === 'pt-br') {
     return 'pt-BR';
