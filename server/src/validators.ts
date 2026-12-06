@@ -8,7 +8,7 @@ export const MEETVAP_PROHIBITED_NAME_MESSAGE = 'Using "Mawadda" is prohibited by
 
 const meetvapKeywordPattern = /mawadda|مودة/i;
 
-const displayNameSchema = z.string().trim().min(1).max(80);
+const displayNameSchema = z.string().trim().min(1);
 
 const groupTitleSchema = z
   .string()
@@ -22,7 +22,7 @@ const groupTitleSchema = z
     message: MEETVAP_PROHIBITED_NAME_MESSAGE,
   });
 
-const usernameSchema = z.string().trim().min(1).max(80);
+const usernameSchema = z.string().trim().min(1);
 
 export const registerSchema = z.object({
   displayName: displayNameSchema,
@@ -52,7 +52,7 @@ export const loginSchema = z.object({
   platform: z.string().trim().min(1).max(32).optional(),
   termsAccepted: z.literal(true),
   termsVersion: z.literal(CURRENT_TERMS_VERSION),
-  username: z.string().trim().min(1).max(80),
+  username: z.string().trim().min(1),
 });
 
 export const deleteAccountSchema = z.object({
