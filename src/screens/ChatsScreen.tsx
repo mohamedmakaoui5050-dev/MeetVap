@@ -1198,14 +1198,14 @@ function formatSubscriptionInfoDate(value: string | null | undefined, language: 
 function createStyles() {
   return StyleSheet.create({
   roomsIntro: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
-  roomsHeading: { color: colors.text, fontSize: 22, fontWeight: '900', textAlign: 'right' },
+  roomsHeading: { color: colors.textPrimary, fontSize: 22, fontWeight: '900', textAlign: 'right' },
   roomsSubheading: { color: colors.mutedText, fontSize: 13, marginTop: 5, textAlign: 'right' },
   roomsList: { paddingHorizontal: spacing.md, paddingBottom: 110, gap: 10 },
-  roomCard: { alignItems: 'center', backgroundColor: colors.card, borderColor: colors.border, borderRadius: 18, borderWidth: 1, flexDirection: 'row-reverse', minHeight: 78, paddingHorizontal: 14, paddingVertical: 10 },
+  roomCard: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, flexDirection: 'row-reverse', minHeight: 78, paddingHorizontal: 14, paddingVertical: 10 },
   roomCardPressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
   roomIcon: { alignItems: 'center', backgroundColor: colors.primary + '18', borderRadius: 15, height: 48, justifyContent: 'center', width: 48 },
   roomText: { flex: 1, marginHorizontal: 12 },
-  roomTitle: { color: colors.text, fontSize: 15, fontWeight: '800', textAlign: 'right' },
+  roomTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', textAlign: 'right' },
   roomSubtitle: { color: colors.mutedText, fontSize: 12, marginTop: 4, textAlign: 'right' },
   roomMembers: { alignItems: 'center', flexDirection: 'row', gap: 4, marginEnd: 8 },
   roomMembersText: { color: colors.mutedText, fontSize: 12, fontWeight: '700' },
