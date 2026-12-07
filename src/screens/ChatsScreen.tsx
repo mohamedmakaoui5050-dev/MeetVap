@@ -173,6 +173,11 @@ export function ChatsScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      if (!serverUrl) {
+        setPublicRooms([]);
+        setLoadingPublicRooms(false);
+        return () => { active = false; };
+      }
       setLoadingPublicRooms(true);
       void listPublicChatRooms(serverUrl)
         .then((rooms) => { if (active) setPublicRooms(rooms); })
@@ -735,6 +740,10 @@ export function ChatsScreen() {
   }, [navigation]);
 
   const enterPublicRoom = useCallback(async (room: PublicChatRoom) => {
+    if (!serverUrl) {
+      Alert.alert('تعذر دخول الغرفة', 'تعذر الاتصال بالخادم حالياً');
+      return;
+    }
     const existing = conversations.find((item) => item.id === room.id);
     if (existing) { openChat(existing); return; }
     setJoiningRoomId(room.id);
