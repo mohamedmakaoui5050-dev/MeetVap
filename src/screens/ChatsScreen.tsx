@@ -795,13 +795,16 @@ export function ChatsScreen() {
       {isLoadingPublicRooms && publicRooms.length === 0 ? (
         <View style={styles.roomsLoading}><ActivityIndicator color={colors.primary} size="large" /></View>
       ) : (
+        {isLoadingPublicRooms && publicRooms.length === 0 ? (
+        <View style={styles.roomsLoading}><ActivityIndicator color={colors.primary} size="large" /></View>
+      ) : (
         <ScrollView contentContainerStyle={styles.roomsList} showsVerticalScrollIndicator={false}>
           {DEFAULT_CHAT_ROOMS.map((room) => {
             const publicRoom = publicRooms.find((item) => item.title === room.title);
             const existingRoom = conversations.find((conversation) => conversation.id === publicRoom?.id);
             return (
               <Pressable key={room.id} disabled={!publicRoom || joiningRoomId !== null}
-                onPress={() => publicRoom && void enterPublicRoom(publicRoom)}
+                onPress={() => { if (publicRoom) void enterPublicRoom(publicRoom); }}
                 style={({ pressed }) => [styles.roomCard, pressed && styles.roomCardPressed, !publicRoom && styles.roomCardDisabled]}>
                 <View style={styles.roomIcon}><Ionicons color={colors.primary} name={room.icon} size={25} /></View>
                 <View style={styles.roomText}>
