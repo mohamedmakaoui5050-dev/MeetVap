@@ -182,18 +182,7 @@ export function ChatsScreen() {
     }, [serverUrl]),
   );
 
-  const enterPublicRoom = useCallback(async (room: PublicChatRoom) => {
-    const existing = conversations.find((item) => item.id === room.id);
-    if (existing) { openChat(existing); return; }
-    setJoiningRoomId(room.id);
-    try {
-      const conversation = await joinPublicGroupInvite(serverUrl, room.inviteCode);
-      await loadConversations('', 'all', { refresh: true });
-      openChat(conversation);
-    } catch (error) {
-      Alert.alert('تعذر دخول الغرفة', error instanceof Error ? error.message : 'حاول مرة أخرى');
-    } finally { setJoiningRoomId(null); }
-  }, [conversations, loadConversations, openChat, serverUrl]);
+
 
   useFocusEffect(
     useCallback(() => {
@@ -744,6 +733,19 @@ export function ChatsScreen() {
     });
 
   }, [navigation]);
+
+  const enterPublicRoom = useCallback(async (room: PublicChatRoom) => {
+    const existing = conversations.find((item) => item.id === room.id);
+    if (existing) { openChat(existing); return; }
+    setJoiningRoomId(room.id);
+    try {
+      const conversation = await joinPublicGroupInvite(serverUrl, room.inviteCode);
+      await loadConversations('', 'all', { refresh: true });
+      openChat(conversation);
+    } catch (error) {
+      Alert.alert('تعذر دخول الغرفة', error instanceof Error ? error.message : 'حاول مرة أخرى');
+    } finally { setJoiningRoomId(null); }
+  }, [conversations, loadConversations, openChat, serverUrl]);
 
   const openUnreadStatus = useCallback((authorId: string) => {
     navigation.navigate('Status', { authorId });
