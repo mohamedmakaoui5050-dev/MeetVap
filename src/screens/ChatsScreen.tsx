@@ -12,7 +12,7 @@ import { HelpWebViewModal } from '../components/HelpWebViewModal';
 import { PremiumUserBadge } from '../components/PremiumUserBadge';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { t, type AppLanguage } from '../i18n';
-import { createMeeting } from '../lib/backend';
+import { createMeeting, joinPublicGroupInvite, listPublicChatRooms, type PublicChatRoom } from '../lib/backend';
 import { MAX_SAVED_ACCOUNTS } from '../lib/accountRegistry';
 import { getActiveMeetingSession, setActiveMeetingSession } from '../lib/activeMeetingSession';
 import { buildReportReason, getReportContextNotice } from '../lib/reporting';
@@ -125,6 +125,9 @@ export function ChatsScreen() {
   const revokeGroupAdmin = useAppStore((state) => state.revokeGroupAdmin);
   const unblockUserById = useAppStore((state) => state.unblockUserById);
   const updateConversationMute = useAppStore((state) => state.updateConversationMute);
+  const [publicRooms, setPublicRooms] = useState<PublicChatRoom[]>([]);
+  const [isLoadingPublicRooms, setLoadingPublicRooms] = useState(false);
+  const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState<ChatFilter>('all');
@@ -166,6 +169,31 @@ export function ChatsScreen() {
     () => [...unviewedStatusAuthorIds].sort().join(','),
     [unviewedStatusAuthorIds],
   );
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setLoadingPublicRooms(true);
+      void listPublicChatRooms(serverUrl)
+        .then((rooms) => { if (active) setPublicRooms(rooms); })
+        .catch((error) => { if (active) Alert.alert('تعذر تحميل الغرف', error instanceof Error ? error.message : 'حاول مرة أخرى'); })
+        .finally(() => { if (active) setLoadingPublicRooms(false); });
+      return () => { active = false; };
+    }, [serverUrl]),
+  );
+
+  const enterPublicRoom = useCallback(async (room: PublicChatRoom) => {
+    const existing = conversations.find((item) => item.id === room.id);
+    if (existing) { openChat(existing); return; }
+    setJoiningRoomId(room.id);
+    try {
+      const conversation = await joinPublicGroupInvite(serverUrl, room.inviteCode);
+      await loadConversations('', 'all', { refresh: true });
+      openChat(conversation);
+    } catch (error) {
+      Alert.alert('تعذر دخول الغرفة', error instanceof Error ? error.message : 'حاول مرة أخرى');
+    } finally { setJoiningRoomId(null); }
+  }, [conversations, loadConversations, openChat, serverUrl]);
 
   useFocusEffect(
     useCallback(() => {
@@ -764,33 +792,31 @@ export function ChatsScreen() {
         <Text style={styles.roomsHeading}>غرف الدردشة</Text>
         <Text style={styles.roomsSubheading}>اختر غرفة وابدأ الحديث مع الأعضاء</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.roomsList} showsVerticalScrollIndicator={false}>
-        {DEFAULT_CHAT_ROOMS.map((room) => {
-          const existingRoom = conversations.find((conversation) =>
-            conversation.type === 'GROUP' && conversation.title === room.title,
-          );
-          return (
-            <Pressable
-              key={room.id}
-              onPress={() => existingRoom ? openChat(existingRoom) : navigation.navigate('NewGroup')}
-              style={({ pressed }) => [styles.roomCard, pressed && styles.roomCardPressed]}
-            >
-              <View style={styles.roomIcon}>
-                <Ionicons color={colors.primary} name={room.icon} size={25} />
-              </View>
-              <View style={styles.roomText}>
-                <Text style={styles.roomTitle}>{room.title}</Text>
-                <Text numberOfLines={1} style={styles.roomSubtitle}>{room.subtitle}</Text>
-              </View>
-              <View style={styles.roomMembers}>
-                <Ionicons color={colors.mutedText} name="people-outline" size={14} />
-                <Text style={styles.roomMembersText}>{existingRoom?.memberCount ?? 0}</Text>
-              </View>
-              <Ionicons color={colors.mutedText} name="chevron-back" size={18} />
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      {isLoadingPublicRooms && publicRooms.length === 0 ? (
+        <View style={styles.roomsLoading}><ActivityIndicator color={colors.primary} size="large" /></View>
+      ) : (
+        <ScrollView contentContainerStyle={styles.roomsList} showsVerticalScrollIndicator={false}>
+          {DEFAULT_CHAT_ROOMS.map((room) => {
+            const publicRoom = publicRooms.find((item) => item.title === room.title);
+            const existingRoom = conversations.find((conversation) => conversation.id === publicRoom?.id);
+            return (
+              <Pressable key={room.id} disabled={!publicRoom || joiningRoomId !== null}
+                onPress={() => publicRoom && void enterPublicRoom(publicRoom)}
+                style={({ pressed }) => [styles.roomCard, pressed && styles.roomCardPressed, !publicRoom && styles.roomCardDisabled]}>
+                <View style={styles.roomIcon}><Ionicons color={colors.primary} name={room.icon} size={25} /></View>
+                <View style={styles.roomText}>
+                  <Text style={styles.roomTitle}>{room.title}</Text>
+                  <Text numberOfLines={1} style={styles.roomSubtitle}>{room.subtitle}</Text>
+                </View>
+                {joiningRoomId === publicRoom?.id ? <ActivityIndicator color={colors.primary} size="small" /> : (
+                  <View style={styles.roomMembers}><Ionicons color={colors.mutedText} name="people-outline" size={14} /><Text style={styles.roomMembersText}>{publicRoom?.memberCount ?? 0}</Text></View>
+                )}
+                <Ionicons color={colors.mutedText} name={existingRoom ? 'checkmark-circle' : 'chevron-back'} size={18} />
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
       <Pressable onPress={() => navigation.navigate('NewGroup')} style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}>
         <Ionicons color={colors.white} name="add" size={29} />
       </Pressable>
@@ -1197,6 +1223,8 @@ function formatSubscriptionInfoDate(value: string | null | undefined, language: 
 
 function createStyles() {
   return StyleSheet.create({
+  roomsLoading: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  roomCardDisabled: { opacity: 0.55 },
   roomsIntro: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
   roomsHeading: { color: colors.textPrimary, fontSize: 22, fontWeight: '900', textAlign: 'right' },
   roomsSubheading: { color: colors.mutedText, fontSize: 13, marginTop: 5, textAlign: 'right' },
