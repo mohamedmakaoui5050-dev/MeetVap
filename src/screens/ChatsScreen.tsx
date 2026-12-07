@@ -797,9 +797,6 @@ export function ChatsScreen() {
       {isLoadingPublicRooms && publicRooms.length === 0 ? (
         <View style={styles.roomsLoading}><ActivityIndicator color={colors.primary} size="large" /></View>
       ) : (
-        {isLoadingPublicRooms && publicRooms.length === 0 ? (
-        <View style={styles.roomsLoading}><ActivityIndicator color={colors.primary} size="large" /></View>
-      ) : (
         <ScrollView contentContainerStyle={styles.roomsList} showsVerticalScrollIndicator={false}>
           {DEFAULT_CHAT_ROOMS.map((room) => {
             const publicRoom = publicRooms.find((item) => item.title === room.title);
