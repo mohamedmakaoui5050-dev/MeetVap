@@ -703,6 +703,22 @@ export async function updateGroupSettings(serverUrl: string, conversationId: str
   return mapConversation(response.conversation, serverUrl);
 }
 
+export type PublicChatRoom = {
+  id: string;
+  title: string;
+  inviteCode: string;
+  memberCount: number;
+  joined: boolean;
+};
+
+export async function listPublicChatRooms(serverUrl: string): Promise<PublicChatRoom[]> {
+  const response = await apiRequest<{ rooms: PublicChatRoom[] }>('/conversations/public-rooms', {
+    method: 'GET',
+    serverUrl,
+  });
+  return response.rooms;
+}
+
 export async function getPublicGroupInvite(serverUrl: string, inviteCode: string) {
   const response = await apiRequest<{ group: { avatarUrl?: string | null; id: string; memberCount: number; title: string } }>(`/conversations/public-invites/${encodeURIComponent(inviteCode.trim())}`, {
     method: 'GET',
