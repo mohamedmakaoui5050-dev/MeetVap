@@ -236,7 +236,7 @@ export function ChatsScreen() {
             onPress={() => setSubscriptionInfoVisible(true)}
             style={({ pressed }) => [styles.brandHeader, pressed && styles.headerMenuButtonPressed]}
           >
-            <Text style={styles.brandHeaderTitle}>MeetVap</Text>
+            <Text style={styles.brandHeaderTitle}>مودة</Text>
             {canUsePremiumFeatures ? <Text style={styles.brandHeaderPremium}>Premium</Text> : null}
           </Pressable>
           <Pressable
@@ -1238,15 +1238,15 @@ function createStyles() {
   roomsLoading: { alignItems: 'center', flex: 1, justifyContent: 'center' },
   roomCardDisabled: { opacity: 0.55 },
   roomsIntro: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
-  roomsHeading: { color: colors.textPrimary, fontSize: 22, fontWeight: '900', textAlign: 'right' },
-  roomsSubheading: { color: colors.mutedText, fontSize: 13, marginTop: 5, textAlign: 'right' },
+  roomsHeading: { color: '#f4ead5', fontSize: 26, fontWeight: '900', textAlign: 'right', letterSpacing: 0.3 },
+  roomsSubheading: { color: '#a5b2c0', fontSize: 13, marginTop: 7, textAlign: 'right' },
   roomsList: { paddingHorizontal: spacing.md, paddingBottom: 110, gap: 10 },
-  roomCard: { alignItems: 'center', backgroundColor: colors.surface, borderColor: colors.border, borderRadius: 18, borderWidth: 1, flexDirection: 'row-reverse', minHeight: 78, paddingHorizontal: 14, paddingVertical: 10 },
-  roomCardPressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
-  roomIcon: { alignItems: 'center', backgroundColor: colors.primary + '18', borderRadius: 15, height: 48, justifyContent: 'center', width: 48 },
+  roomCard: { alignItems: 'center', backgroundColor: '#111d2b', borderColor: '#26394d', borderRadius: 24, borderWidth: 1, flexDirection: 'row-reverse', minHeight: 92, paddingHorizontal: 16, paddingVertical: 13, shadowColor: '#000000', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.22, shadowRadius: 12, elevation: 5 },
+  roomCardPressed: { opacity: 0.86, transform: [{ scale: 0.985 }], borderColor: '#c9a45c' },
+  roomIcon: { alignItems: 'center', backgroundColor: '#c9a45c20', borderColor: '#c9a45c55', borderWidth: 1, borderRadius: 18, height: 54, justifyContent: 'center', width: 54 },
   roomText: { flex: 1, marginHorizontal: 12 },
-  roomTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', textAlign: 'right' },
-  roomSubtitle: { color: colors.mutedText, fontSize: 12, marginTop: 4, textAlign: 'right' },
+  roomTitle: { color: '#f4ead5', fontSize: 16, fontWeight: '900', textAlign: 'right', letterSpacing: 0.15 },
+  roomSubtitle: { color: '#9aabba', fontSize: 12, marginTop: 5, textAlign: 'right' },
   roomMembers: { alignItems: 'center', flexDirection: 'row', gap: 4, marginEnd: 8 },
   roomMembersText: { color: colors.mutedText, fontSize: 12, fontWeight: '700' },
 
