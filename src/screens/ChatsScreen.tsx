@@ -170,6 +170,7 @@ export function ChatsScreen() {
     [unviewedStatusAuthorIds],
   );
 
+  // Load public rooms only when a valid backend URL is configured.
   useFocusEffect(
     useCallback(() => {
       let active = true;
