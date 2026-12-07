@@ -1116,6 +1116,50 @@ conversationRoutes.patch('/:conversationId/settings', async (req, res, next) => 
   }
 });
 
+conversationRoutes.get('/public-rooms', async (req, res, next) => {
+  try {
+    const currentUser = getAuthedUser(req);
+    const names = [
+      'الغرفة العامة', 'الجزائر', 'الأصدقاء', 'النقاش والحوار', 'الألعاب',
+      'الرياضة', 'التكنولوجيا', 'الترفيه', 'الموسيقى والفن', 'سهرات الأصدقاء',
+    ];
+    const systemUserId = await getMeetVapSystemUserId();
+    for (const title of names) {
+      const existing = await prisma.conversation.findFirst({
+        select: { id: true },
+        where: { isPublic: true, title, type: 'GROUP' },
+      });
+      if (!existing) {
+        const inviteCode = await createUniqueGroupInviteCode();
+        await prisma.conversation.create({
+          data: {
+            isPublic: true,
+            ownerId: systemUserId,
+            publicInviteCode: inviteCode,
+            title,
+            type: 'GROUP',
+          },
+        });
+      }
+    }
+    const rooms = await prisma.conversation.findMany({
+      select: {
+        id: true, title: true, publicInviteCode: true,
+        _count: { select: { members: true } },
+        members: { where: { userId: currentUser.id }, select: { userId: true } },
+      },
+      where: { isPublic: true, type: 'GROUP', title: { in: names } },
+      orderBy: { createdAt: 'asc' },
+    });
+    res.json({ rooms: rooms.map((room) => ({
+      id: room.id, title: room.title, inviteCode: room.publicInviteCode,
+      memberCount: room._count.members, joined: room.members.length > 0,
+    })) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 conversationRoutes.post('/public-invites/:inviteCode/join', async (req, res, next) => {
   try {
     const currentUser = getAuthedUser(req);
