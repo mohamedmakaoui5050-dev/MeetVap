@@ -104,7 +104,7 @@ export function MainTabs() {
         component={ChatsScreen}
         name="Chats"
         options={{
-          headerLeft: () => <Text style={styles.brandHeaderTitle}>MeetVap</Text>,
+          headerLeft: () => <Text style={styles.brandHeaderTitle}>مودة</Text>,
           headerTitle: '',
           tabBarIcon: ({ focused }) => <TabPill focused={focused} icon="chatbubbles-outline" isDarkMode={isDarkMode} label={labels.chats} />,
           tabBarBadge: unreadChatsCount > 0 ? unreadChatsCount : undefined,

@@ -17,7 +17,7 @@ import {
 import { logMessageDeliveryDiagnostic } from '../lib/messageDeliveryDiagnostics';
 import { syncNativeAccountCredentials } from '../lib/nativeAccountCredentials';
 import { subscribeToServerConnectionEvents } from '../lib/serverConnectionEvents';
-import { DEFAULT_SERVER_URL, setServerUrl } from '../lib/storage';
+import { setServerUrl } from '../lib/storage';
 import { hasActiveMessageUploads, useAppStore } from '../store/useAppStore';
 
 const SOCKET_FAILURE_GRACE_MS = 10_000;
@@ -298,10 +298,9 @@ function isStillCurrentEndpoint(accountId: string, expectedServerUrl: string) {
     normalizeServerUrl(state.serverUrl) === normalizeServerUrl(expectedServerUrl);
 }
 
-function isMainPoolAccount(account: SavedAccount) {
-  return account.serverRoutingMode === 'main-dns-pool' || (
-    !account.serverRoutingMode && normalizeServerUrl(account.serverUrl) === normalizeServerUrl(DEFAULT_SERVER_URL)
-  );
+function isMainPoolAccount(_account: SavedAccount) {
+  // Mawadda uses one dedicated API; never route users to MeetVap DNS pools.
+  return false;
 }
 
 function normalizeServerUrl(value: string) {

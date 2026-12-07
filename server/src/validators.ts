@@ -4,21 +4,11 @@ import { CURRENT_TERMS_VERSION } from './terms';
 
 const appLocaleSchema = z.enum(['en', 'tr', 'ru', 'az', 'de', 'fr', 'it', 'es', 'pt', 'pt-BR', 'ptBR']);
 
-export const MEETVAP_PROHIBITED_NAME_MESSAGE = 'Using "MeetVap" is prohibited by system';
+export const MEETVAP_PROHIBITED_NAME_MESSAGE = 'Using "Mawadda" is prohibited by system';
 
-const meetvapKeywordPattern = /meetvap/i;
+const meetvapKeywordPattern = /mawadda|مودة/i;
 
-const displayNameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(80)
-  .refine((value) => !containsObjectionableContent(value), {
-    message: OBJECTIONABLE_CONTENT_MESSAGE,
-  })
-  .refine((value) => !meetvapKeywordPattern.test(value), {
-    message: MEETVAP_PROHIBITED_NAME_MESSAGE,
-  });
+const displayNameSchema = z.string().trim().min(1);
 
 const groupTitleSchema = z
   .string()
@@ -32,22 +22,11 @@ const groupTitleSchema = z
     message: MEETVAP_PROHIBITED_NAME_MESSAGE,
   });
 
-const usernameSchema = z
-  .string()
-  .trim()
-  .min(6)
-  .max(32)
-  .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscore')
-  .transform((value) => value.toLowerCase())
-  .refine((value) => !containsObjectionableContent(value), {
-    message: OBJECTIONABLE_CONTENT_MESSAGE,
-  })
-  .refine((value) => value !== 'meetvap', {
-    message: MEETVAP_PROHIBITED_NAME_MESSAGE,
-  });
+const usernameSchema = z.string().trim().min(1);
 
 export const registerSchema = z.object({
   displayName: displayNameSchema,
+  email: z.string().trim().toLowerCase().email('Invalid email address').max(254),
   locale: appLocaleSchema.optional(),
   password: z
     .string()
@@ -73,7 +52,7 @@ export const loginSchema = z.object({
   platform: z.string().trim().min(1).max(32).optional(),
   termsAccepted: z.literal(true),
   termsVersion: z.literal(CURRENT_TERMS_VERSION),
-  username: z.string().trim().min(1).transform((value) => value.toLowerCase()),
+  username: z.string().trim().min(1),
 });
 
 export const deleteAccountSchema = z.object({

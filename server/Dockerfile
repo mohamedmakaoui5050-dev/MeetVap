@@ -5,6 +5,9 @@ RUN npm ci
 
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=deps /app/node_modules ./node_modules
 COPY package*.json ./
 COPY tsconfig.json ./
@@ -19,12 +22,14 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV UPLOAD_DIR=/uploads
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg \
+  && apt-get install -y --no-install-recommends ffmpeg openssl \
   && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
+COPY config.json ./config.json
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
+COPY scripts ./scripts
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 EXPOSE 4000
-CMD ["node", "dist/server.js"]
+CMD ["sh", "-c", "node scripts/migrate-with-baseline.cjs && node dist/server.js"]

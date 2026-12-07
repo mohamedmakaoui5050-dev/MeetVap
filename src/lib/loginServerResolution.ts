@@ -7,7 +7,7 @@ import { MASK_SOCKET_AUTH_KEY, MASK_SOCKET_VERSION_KEY, MASK_VERSION, maskPayloa
 import { getRoutingHostnames, normalizeRoutingHostname, parseRoutingRecord, type ParsedRoutingRecord } from './serverRoutingRecords';
 import { DEFAULT_SERVER_URL } from './storage';
 
-const ALIAS_TXT_DOMAIN = 'rasadov.com';
+const ALIAS_TXT_DOMAIN = 'mawadda-api-production.up.railway.app';
 const ALIAS_CACHE_KEY = 'messenger.loginAliasCache.v1';
 const MAIN_POOL_CACHE_KEY = 'messenger.mainServerPoolCache.v1';
 const MAIN_POOL_STATE_KEY = 'messenger.mainServerPoolState.v2';
@@ -100,7 +100,7 @@ let mainPoolStateMutationQueue: Promise<void> = Promise.resolve();
 let mainPoolRefreshPromise: Promise<{ dnsReachable: boolean; hostnames: string[]; refreshAfter: number }> | null = null;
 
 export function parseDomainLogin(value: string) {
-  const normalized = value.trim().toLowerCase();
+  const normalized = value.trim();
   const separator = normalized.lastIndexOf('@');
 
   if (separator <= 0 || separator === normalized.length - 1) {
@@ -121,9 +121,10 @@ export async function resolveLoginServer(rawUsername: string): Promise<LoginServ
     return { ...mainServer, username: parsed.username };
   }
 
-  const hostname = parsed.domain.includes('.')
-    ? normalizeRoutingHostname(parsed.domain)
-    : await resolveServerAlias(parsed.domain);
+  if (!parsed.domain.includes('.')) {
+    throw new LoginAliasResolutionError(parsed.domain, 'Mawadda server aliases are not configured.');
+  }
+  const hostname = normalizeRoutingHostname(parsed.domain);
   const serverUrl = `https://${hostname}`;
   const reachableServerUrl = await requireReachableHost(serverUrl);
 
@@ -138,22 +139,12 @@ export async function resolveLoginServer(rawUsername: string): Promise<LoginServ
 }
 
 export async function resolveMainServer(): Promise<Omit<LoginServerResolution, 'username'>> {
-  try {
-    const serverUrl = await requireReachableHost(DEFAULT_SERVER_URL);
-    return {
-      candidateServerUrls: [serverUrl],
-      serverUrl,
-      source: 'main',
-    };
-  } catch {
-    const candidates = await resolveMainLoginFallbackCandidates();
-    if (candidates.length === 0) throw new LoginHostUnavailableError(DEFAULT_SERVER_URL);
-    return {
-      candidateServerUrls: candidates.map((candidate) => candidate.serverUrl),
-      serverUrl: candidates[0].serverUrl,
-      source: 'main-dns-pool',
-    };
-  }
+  const serverUrl = await requireReachableHost(DEFAULT_SERVER_URL);
+  return {
+    candidateServerUrls: [serverUrl],
+    serverUrl,
+    source: 'main',
+  };
 }
 
 export async function resolveMainLoginFallbackCandidates() {

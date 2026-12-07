@@ -9,7 +9,7 @@ const LEGACY_SERVER_URL_KEY = 'messenger.serverUrl';
 const LEGACY_AUTH_TOKEN_KEY = 'messenger.authToken';
 const LEGACY_USER_KEY = 'messenger.user';
 const LEGACY_SUBSCRIPTION_STATUS_KEY = 'messenger.subscriptionStatus';
-const LEGACY_DATABASE_NAME = 'meetvap_messages.db';
+const LEGACY_DATABASE_NAME = 'mawadda_messages.db';
 export const MAX_SAVED_ACCOUNTS = 5;
 
 export class AccountLimitError extends Error {
@@ -159,7 +159,7 @@ export async function saveAuthenticatedAccount(input: {
   }
   const account = createSavedAccount({
     canonicalServerUrl: input.canonicalServerUrl ?? existing?.canonicalServerUrl,
-    databaseName: existing?.databaseName ?? `meetvap_${accountId}.db`,
+    databaseName: existing?.databaseName ?? `mawadda_${accountId}.db`,
     routingMode: input.routingMode ?? existing?.serverRoutingMode,
     serverInstanceId,
     serverUrl,

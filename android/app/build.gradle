@@ -98,7 +98,7 @@ android {
 
     namespace 'com.meetvap.messenger'
     defaultConfig {
-        applicationId 'com.meetvap.messenger'
+        applicationId 'com.mawadda.messenger'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 317
@@ -116,13 +116,12 @@ android {
             keyPassword 'android'
         }
         release {
-            if (!releaseKeystoreFileName || !releaseKeystoreFile?.exists()) {
-                throw new GradleException("Release keystore is missing. Create android/keystore.properties and android/app/<keystore file> before building release.")
+            if (releaseKeystoreFileName && releaseKeystoreFile?.exists()) {
+                storeFile releaseKeystoreFile
+                storePassword keystoreProperties['MYAPP_UPLOAD_STORE_PASSWORD']
+                keyAlias keystoreProperties['MYAPP_UPLOAD_KEY_ALIAS']
+                keyPassword keystoreProperties['MYAPP_UPLOAD_KEY_PASSWORD'] ?: keystoreProperties['MYAPP_UPLOAD_STORE_PASSWORD']
             }
-            storeFile releaseKeystoreFile
-            storePassword keystoreProperties['MYAPP_UPLOAD_STORE_PASSWORD']
-            keyAlias keystoreProperties['MYAPP_UPLOAD_KEY_ALIAS']
-            keyPassword keystoreProperties['MYAPP_UPLOAD_KEY_PASSWORD'] ?: keystoreProperties['MYAPP_UPLOAD_STORE_PASSWORD']
         }
     }
     buildTypes {
@@ -209,4 +208,3 @@ dependencies {
     }
 }
 
-apply plugin: 'com.google.gms.google-services'

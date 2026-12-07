@@ -12,7 +12,7 @@ import { HelpWebViewModal } from '../components/HelpWebViewModal';
 import { PremiumUserBadge } from '../components/PremiumUserBadge';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { t, type AppLanguage } from '../i18n';
-import { createMeeting } from '../lib/backend';
+import { createMeeting, joinPublicGroupInvite, listPublicChatRooms, type PublicChatRoom } from '../lib/backend';
 import { MAX_SAVED_ACCOUNTS } from '../lib/accountRegistry';
 import { getActiveMeetingSession, setActiveMeetingSession } from '../lib/activeMeetingSession';
 import { buildReportReason, getReportContextNotice } from '../lib/reporting';
@@ -60,8 +60,21 @@ const CHAT_FILTERS: { key: ChatFilter; label: string }[] = [
   { key: 'groups', label: 'groups' },
   { key: 'favorites', label: 'favorites' },
 ];
+const DEFAULT_CHAT_ROOMS = [
+  { id: 'general', title: 'الغرفة العامة', subtitle: 'تعارف ودردشة للجميع', icon: 'chatbubbles-outline' },
+  { id: 'algeria', title: 'الجزائر', subtitle: 'أهل الجزائر', icon: 'flag-outline' },
+  { id: 'friends', title: 'الأصدقاء', subtitle: 'تعارف وصداقات', icon: 'people-outline' },
+  { id: 'talk', title: 'النقاش والحوار', subtitle: 'شارك أفكارك وآراءك', icon: 'chatbox-ellipses-outline' },
+  { id: 'games', title: 'الألعاب', subtitle: 'تحديات وألعاب جماعية', icon: 'game-controller-outline' },
+  { id: 'sports', title: 'الرياضة', subtitle: 'أخبار ومناقشات رياضية', icon: 'football-outline' },
+  { id: 'technology', title: 'التكنولوجيا', subtitle: 'هواتف وتقنية وتطبيقات', icon: 'hardware-chip-outline' },
+  { id: 'entertainment', title: 'الترفيه', subtitle: 'مرح ومواضيع متنوعة', icon: 'happy-outline' },
+  { id: 'music', title: 'الموسيقى والفن', subtitle: 'فن وإبداع ومواهب', icon: 'musical-notes-outline' },
+  { id: 'night', title: 'سهرات الأصدقاء', subtitle: 'دردشة المساء', icon: 'moon-outline' },
+] as const;
 const APP_FEATURES_ICON_COLOR = '#facc15';
 const DATE_LOCALE_BY_LANGUAGE: Record<AppLanguage, string> = {
+  ar: 'ar-DZ',
   az: 'az-AZ',
   de: 'de-DE',
   en: 'en-US',
@@ -112,6 +125,9 @@ export function ChatsScreen() {
   const revokeGroupAdmin = useAppStore((state) => state.revokeGroupAdmin);
   const unblockUserById = useAppStore((state) => state.unblockUserById);
   const updateConversationMute = useAppStore((state) => state.updateConversationMute);
+  const [publicRooms, setPublicRooms] = useState<PublicChatRoom[]>([]);
+  const [isLoadingPublicRooms, setLoadingPublicRooms] = useState(false);
+  const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState<ChatFilter>('all');
@@ -153,6 +169,26 @@ export function ChatsScreen() {
     () => [...unviewedStatusAuthorIds].sort().join(','),
     [unviewedStatusAuthorIds],
   );
+
+  // Load public rooms only when a valid backend URL is configured.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      if (!serverUrl) {
+        setPublicRooms([]);
+        setLoadingPublicRooms(false);
+        return () => { active = false; };
+      }
+      setLoadingPublicRooms(true);
+      void listPublicChatRooms(serverUrl)
+        .then((rooms) => { if (active) setPublicRooms(rooms); })
+        .catch((error) => { if (active) Alert.alert('تعذر تحميل الغرف', error instanceof Error ? error.message : 'حاول مرة أخرى'); })
+        .finally(() => { if (active) setLoadingPublicRooms(false); });
+      return () => { active = false; };
+    }, [serverUrl]),
+  );
+
+
 
   useFocusEffect(
     useCallback(() => {
@@ -200,7 +236,7 @@ export function ChatsScreen() {
             onPress={() => setSubscriptionInfoVisible(true)}
             style={({ pressed }) => [styles.brandHeader, pressed && styles.headerMenuButtonPressed]}
           >
-            <Text style={styles.brandHeaderTitle}>MeetVap</Text>
+            <Text style={styles.brandHeaderTitle}>مودة</Text>
             {canUsePremiumFeatures ? <Text style={styles.brandHeaderPremium}>Premium</Text> : null}
           </Pressable>
           <Pressable
@@ -704,6 +740,23 @@ export function ChatsScreen() {
 
   }, [navigation]);
 
+  const enterPublicRoom = useCallback(async (room: PublicChatRoom) => {
+    if (!serverUrl) {
+      Alert.alert('تعذر دخول الغرفة', 'تعذر الاتصال بالخادم حالياً');
+      return;
+    }
+    const existing = conversations.find((item) => item.id === room.id);
+    if (existing) { openChat(existing); return; }
+    setJoiningRoomId(room.id);
+    try {
+      const conversation = await joinPublicGroupInvite(serverUrl, room.inviteCode);
+      await loadConversations('', 'all', { refresh: true });
+      openChat(conversation);
+    } catch (error) {
+      Alert.alert('تعذر دخول الغرفة', error instanceof Error ? error.message : 'حاول مرة أخرى');
+    } finally { setJoiningRoomId(null); }
+  }, [conversations, loadConversations, openChat, serverUrl]);
+
   const openUnreadStatus = useCallback((authorId: string) => {
     navigation.navigate('Status', { authorId });
   }, [navigation]);
@@ -747,81 +800,37 @@ export function ChatsScreen() {
 
   return (
     <ScreenBackground style={styles.screen}>
-      <View style={styles.topTools}>
-        <View style={styles.searchWrap}>
-          <Ionicons color={colors.mutedText} name="search" size={18} />
-          <TextInput
-            autoCapitalize="none"
-            autoCorrect={false}
-            onChangeText={(value) => {
-              noteHighPriorityUiActivity(700);
-              setSearch(value);
-            }}
-            placeholder={t('search')}
-            placeholderTextColor={colors.mutedText}
-            style={styles.searchInput}
-            value={search}
-          />
-          {isSearchPending ? (
-            <ActivityIndicator color={colors.primary} size="small" />
-          ) : search ? (
-            <Pressable onPress={() => setSearch('')} style={styles.clearSearch}>
-              <Ionicons color={colors.mutedText} name="close-circle" size={18} />
-            </Pressable>
-          ) : null}
-        </View>
+      <View style={styles.roomsIntro}>
+        <Text style={styles.roomsHeading}>غرف الدردشة</Text>
+        <Text style={styles.roomsSubheading}>اختر غرفة وابدأ الحديث مع الأعضاء</Text>
       </View>
-      <View style={styles.filterRow}>
-        {CHAT_FILTERS.map((filter) => {
-          const isActive = activeFilter === filter.key;
-
-          return (
-            <Pressable
-              key={filter.key}
-              onPress={() => handleFilterChange(filter.key)}
-              style={({ pressed }) => [styles.filterChip, isActive && styles.filterChipActive, pressed && styles.filterChipPressed]}
-            >
-              <Text style={[styles.filterChipText, isActive && styles.filterChipTextActive]}>{t(filter.label)}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <FlatList
-        contentContainerStyle={listContentStyle}
-        data={displayedConversationIds}
-        extraData={`${isDarkMode}:${activeFilter}:${language}:${unviewedStatusAuthorKey}`}
-        initialNumToRender={12}
-        keyExtractor={keyExtractor}
-        maxToRenderPerBatch={10}
-        removeClippedSubviews
-        ListEmptyComponent={(
-          <View style={styles.empty}>
-            <Ionicons color={colors.primary} name="chatbubbles-outline" size={44} />
-            <Text style={styles.emptyTitle}>{emptyTitle}</Text>
-            <Text style={styles.emptyText}>{emptyText}</Text>
-            {!trimmedSearch && activeFilter === 'all' ? (
-              <Pressable onPress={() => navigation.navigate('NewChat')} style={styles.emptyActionButton}>
-                <Text style={styles.emptyActionButtonText}>{t('newChat')}</Text>
+      {isLoadingPublicRooms && publicRooms.length === 0 ? (
+        <View style={styles.roomsLoading}><ActivityIndicator color={colors.primary} size="large" /></View>
+      ) : (
+        <ScrollView contentContainerStyle={styles.roomsList} showsVerticalScrollIndicator={false}>
+          {DEFAULT_CHAT_ROOMS.map((room) => {
+            const publicRoom = publicRooms.find((item) => item.title === room.title);
+            const existingRoom = conversations.find((conversation) => conversation.id === publicRoom?.id);
+            return (
+              <Pressable key={room.id} disabled={!publicRoom || joiningRoomId !== null}
+                onPress={() => { if (publicRoom) void enterPublicRoom(publicRoom); }}
+                style={({ pressed }) => [styles.roomCard, pressed && styles.roomCardPressed, !publicRoom && styles.roomCardDisabled]}>
+                <View style={styles.roomIcon}><Ionicons color={colors.primary} name={room.icon} size={25} /></View>
+                <View style={styles.roomText}>
+                  <Text style={styles.roomTitle}>{room.title}</Text>
+                  <Text numberOfLines={1} style={styles.roomSubtitle}>{room.subtitle}</Text>
+                </View>
+                {joiningRoomId === publicRoom?.id ? <ActivityIndicator color={colors.primary} size="small" /> : (
+                  <View style={styles.roomMembers}><Ionicons color={colors.mutedText} name="people-outline" size={14} /><Text style={styles.roomMembersText}>{publicRoom?.memberCount ?? 0}</Text></View>
+                )}
+                <Ionicons color={colors.mutedText} name={existingRoom ? 'checkmark-circle' : 'chevron-back'} size={18} />
               </Pressable>
-            ) : null}
-          </View>
-        )}
-        ListFooterComponent={isLoadingMoreConversations ? (
-          <View style={styles.listFooterLoader}>
-            <ActivityIndicator color={colors.primary} />
-          </View>
-        ) : null}
-        onEndReached={loadNextConversationPage}
-        onEndReachedThreshold={0.45}
-        onScrollBeginDrag={() => noteHighPriorityUiActivity(900)}
-        renderItem={renderConversationRow}
-        refreshing={isRefreshingConversations}
-        onRefresh={refreshConversations}
-        windowSize={8}
-      />
-      <Pressable onPress={() => navigation.navigate('NewChat')} style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}>
-        <Ionicons color={colors.white} name="chatbubble-ellipses" size={26} />
+            );
+          })}
+        </ScrollView>
+      )}
+      <Pressable onPress={() => navigation.navigate('NewGroup')} style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}>
+        <Ionicons color={colors.white} name="add" size={29} />
       </Pressable>
       <Modal animationType="fade" transparent visible={isHeaderMenuVisible} onRequestClose={closeHeaderMenu}>
         <Pressable onPress={closeHeaderMenu} style={styles.headerMenuBackdrop}>
@@ -1226,6 +1235,21 @@ function formatSubscriptionInfoDate(value: string | null | undefined, language: 
 
 function createStyles() {
   return StyleSheet.create({
+  roomsLoading: { alignItems: 'center', flex: 1, justifyContent: 'center' },
+  roomCardDisabled: { opacity: 0.55 },
+  roomsIntro: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
+  roomsHeading: { color: '#f4ead5', fontSize: 26, fontWeight: '900', textAlign: 'right', letterSpacing: 0.3 },
+  roomsSubheading: { color: '#a5b2c0', fontSize: 13, marginTop: 7, textAlign: 'right' },
+  roomsList: { paddingHorizontal: spacing.md, paddingBottom: 110, gap: 10 },
+  roomCard: { alignItems: 'center', backgroundColor: '#111d2b', borderColor: '#26394d', borderRadius: 24, borderWidth: 1, flexDirection: 'row-reverse', minHeight: 92, paddingHorizontal: 16, paddingVertical: 13, shadowColor: '#000000', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.22, shadowRadius: 12, elevation: 5 },
+  roomCardPressed: { opacity: 0.86, transform: [{ scale: 0.985 }], borderColor: '#c9a45c' },
+  roomIcon: { alignItems: 'center', backgroundColor: '#c9a45c20', borderColor: '#c9a45c55', borderWidth: 1, borderRadius: 18, height: 54, justifyContent: 'center', width: 54 },
+  roomText: { flex: 1, marginHorizontal: 12 },
+  roomTitle: { color: '#f4ead5', fontSize: 16, fontWeight: '900', textAlign: 'right', letterSpacing: 0.15 },
+  roomSubtitle: { color: '#9aabba', fontSize: 12, marginTop: 5, textAlign: 'right' },
+  roomMembers: { alignItems: 'center', flexDirection: 'row', gap: 4, marginEnd: 8 },
+  roomMembersText: { color: colors.mutedText, fontSize: 12, fontWeight: '700' },
+
   badge: {
     alignItems: 'center',
     backgroundColor: colors.secondary,

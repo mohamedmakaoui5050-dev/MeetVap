@@ -1,7 +1,7 @@
-export const APP_LANGUAGES = ['en', 'tr', 'ru', 'de', 'es', 'it', 'az', 'fr', 'pt', 'pt-BR'] as const;
-export type AppLanguage = typeof APP_LANGUAGES[number];
+export const APP_LANGUAGES = ['ar'] as const;
+export type AppLanguage = 'ar' | 'az' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pt' | 'pt-BR' | 'ru' | 'tr';
 
-export const LANGUAGE_PREFERENCES = ['system', ...APP_LANGUAGES] as const;
-export type LanguagePreference = typeof LANGUAGE_PREFERENCES[number];
+export const LANGUAGE_PREFERENCES = ['ar'] as const;
+export type LanguagePreference = 'ar' | 'system';
 
 export type TranslationValue = string | ((params: Record<string, string | number>) => string);

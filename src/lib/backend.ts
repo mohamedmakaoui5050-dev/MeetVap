@@ -217,7 +217,20 @@ export type AttestationSubmitResponse = {
   status: 'TRUSTED' | 'UNTRUSTED' | 'PENDING' | 'FAILED';
 };
 
-export async function register(serverUrl: string, input: { displayName: string; username: string; password: string }) {
+export async function createGuestSession(serverUrl: string) {
+  const response = await apiRequest<BackendAuthResponse>('/auth/guest', {
+    body: JSON.stringify({
+      locale: getDeviceLanguage(),
+      platform: Platform.OS,
+    }),
+    method: 'POST',
+    serverUrl,
+  });
+
+  return { ...response, user: mapUser(response.user, serverUrl) };
+}
+
+export async function register(serverUrl: string, input: { displayName: string; email: string; username: string; password: string }) {
   const response = await apiRequest<BackendAuthResponse>('/auth/register', {
     body: JSON.stringify({
       ...input,
@@ -688,6 +701,22 @@ export async function updateGroupSettings(serverUrl: string, conversationId: str
   });
 
   return mapConversation(response.conversation, serverUrl);
+}
+
+export type PublicChatRoom = {
+  id: string;
+  title: string;
+  inviteCode: string;
+  memberCount: number;
+  joined: boolean;
+};
+
+export async function listPublicChatRooms(serverUrl: string): Promise<PublicChatRoom[]> {
+  const response = await apiRequest<{ rooms: PublicChatRoom[] }>('/conversations/public-rooms', {
+    method: 'GET',
+    serverUrl,
+  });
+  return response.rooms;
 }
 
 export async function getPublicGroupInvite(serverUrl: string, inviteCode: string) {

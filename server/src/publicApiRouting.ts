@@ -31,7 +31,7 @@ export function resolveMeetServerUrl(endpoint: PublicApiEndpoint | null, fallbac
   return endpoint?.meetUrl ?? fallbackUrl;
 }
 
-export function resolveShareServerUrl(endpoint: PublicApiEndpoint | null, fallbackUrl = 'https://meetvap.com') {
+export function resolveShareServerUrl(endpoint: PublicApiEndpoint | null, fallbackUrl = 'https://mawadda-api-production.up.railway.app') {
   return endpoint?.shareUrl ?? fallbackUrl;
 }
 
